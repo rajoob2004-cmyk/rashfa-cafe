@@ -1,0 +1,21 @@
+{
+  "name": "مقهى رشفة | بطاقة الولاء الرقمية",
+  "short_name": "رشفة",
+  "description": "بطاقة الولاء الرقمية لمقهى رشفة — اجمع الأختام واحصل على كوبك المجاني",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F1E8",
+  "theme_color": "#26170C",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

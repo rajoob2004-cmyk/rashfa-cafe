@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقهى رشفة | بطاقة الولاء الرقمية</title>
+<link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <meta name="theme-color" content="#26170C">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="رشفة">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        coffee: {
+                            50: '#FDFBF7',
+                            100: '#F7F1E8',
+                            200: '#EBE0D0',
+                            300: '#D7C2A6',
+                            400: '#B89772',
+                            500: '#9A724B',
+                            600: '#7B5434',
+                            700: '#5C3C24',
+                            800: '#3E2716',
+                            900: '#26170C',
+                            950: '#180E07',
+                        },
+                        gold: {
+                            400: '#E5B54F',
+                            500: '#D49B2A',
+                            600: '#B37D19',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F1E8;
+            color: #26170C;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        @keyframes goldPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 155, 42, 0.45); }
+            50% { box-shadow: 0 0 0 12px rgba(212, 155, 42, 0); }
+        }
+        .free-cup-ready {
+            animation: goldPulse 2s infinite;
+        }
+        @keyframes vipPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.45); }
+            50% { box-shadow: 0 0 0 10px rgba(147, 51, 234, 0); }
+        }
+        .vip-ready {
+            animation: vipPulse 2s infinite;
+        }
+        .paper-texture {
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#D7C2A6 0.6px, transparent 0.6px);
+            background-size: 14px 14px;
+        }
+        #qr-canvas-container img, #qr-canvas-container canvas {
+            margin: 0 auto;
+            border-radius: 0.75rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-coffee-700 selection:text-white">
+
+    <header class="sticky top-0 z-40 bg-coffee-900/95 backdrop-blur-md text-coffee-50 border-b border-coffee-700 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 select-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-coffee-900 shadow-md">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 1v3M10 1v3M14 1v3" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight tracking-wide text-white">مقهى رشفة <span class="text-gold-400 font-normal text-sm">| Rashfa Café</span></h1>
+                    <p id="header-subtitle" class="text-xs text-coffee-300">نظام الولاء الذكي • 6 أكواب + الكوب 7 مجاني</p>
+                </div>
+            </div>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-coffee-800/80 border border-coffee-700 text-xs text-gold-400 font-bold">
+                <span>★ بطاقة الولاء الرقمية</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <span class="text-xs font-bold bg-coffee-100 text-coffee-700 px-3 py-1.5 rounded-lg whitespace-nowrap">البطاقة النشطة:</span>
+                <select id="customer-switcher" onchange="selectCustomerForView(this.value)" class="w-full sm:w-64 bg-coffee-50 border border-coffee-300 text-coffee-900 text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold-500"></select>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="btn-cust-sync" onclick="syncFromGoogleSheets(true)" class="flex-1 sm:flex-initial px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+                    <svg id="cust-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>مزامنة / تحديث</span>
+                </button>
+                <button onclick="openNewCustomerModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-coffee-100 hover:bg-coffee-200 text-coffee-800 font-bold text-xs sm:text-sm rounded-xl transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>تسجيل زبون جديد</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="max-w-lg mx-auto">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-coffee-800 via-coffee-900 to-coffee-950 text-white shadow-2xl border border-coffee-700 p-6 sm:p-7">
+                <div class="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-20 -right-10 w-56 h-56 rounded-full bg-coffee-500/10 blur-2xl pointer-events-none"></div>
+
+                <div class="relative flex items-start justify-between gap-4 border-b border-coffee-700/80 pb-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-400 text-xs font-bold mb-2">
+                            <span>★ بطاقة ولاء رقمية</span>
+                        </div>
+                        <h2 id="cust-card-name" class="text-xl sm:text-2xl font-extrabold text-white">أحمد المنصوري</h2>
+                        <p id="cust-card-phone" class="text-xs text-coffee-300 mt-0.5 font-mono" dir="ltr">091-2345678</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-[11px] text-coffee-300">رقم العضوية</span>
+                        <span id="cust-card-id" class="inline-block mt-0.5 px-3 py-1 rounded-xl bg-coffee-800 border border-coffee-600 font-mono font-extrabold text-gold-400 text-sm tracking-wider">#CF-101</span>
+                    </div>
+                </div>
+
+                <div class="relative mt-4 flex items-center justify-between text-sm">
+                    <span id="cust-progress-text" class="text-coffee-100 font-semibold">جمعت 2 من 6 أكواب</span>
+                    <span id="cust-remaining-text" class="text-gold-400 font-bold text-xs bg-coffee-800/90 px-2.5 py-1 rounded-lg">متبقي 4 أكواب للمجاني</span>
+                </div>
+
+                <div id="cups-grid" class="relative mt-5 grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
+
+                <div id="cust-vip-box" class="relative mt-5 p-3.5 rounded-2xl bg-coffee-800/70 border border-coffee-600/80">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-bold text-purple-300 flex items-center gap-1.5">
+                            <span>👑</span>
+                            <span id="cust-vip-title">مكافأة إضافية: كوب دبل مجاني</span>
+                        </span>
+                        <span id="cust-vip-badge" class="font-mono font-extrabold text-white bg-purple-600/40 px-2 py-0.5 rounded-md border border-purple-400/30">0 / 6</span>
+                    </div>
+                    <div class="w-full h-2 bg-coffee-950 rounded-full overflow-hidden">
+                        <div id="cust-vip-bar" class="h-full bg-gradient-to-l from-purple-400 to-amber-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="cust-vip-status" class="text-[11px] text-coffee-300 mt-1.5">
+                        الاستفادة من العرض: 0 / 6 للمكافأة الإضافية
+                    </p>
+                </div>
+
+                <div class="relative mt-4 pt-4 border-t border-coffee-700/80 flex items-center justify-between gap-2 text-xs text-coffee-300">
+                    <div class="flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <span>تعتمد بختم الكاشير فقط</span>
+                    </div>
+                    <span class="font-bold text-gold-400 whitespace-nowrap" id="cust-total-redeemed">عدد مرات الاستفادة: 0</span>
+                </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="openCustomerQrModal()" class="py-3.5 px-5 rounded-2xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2.5 border border-coffee-700">
+                    <svg class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                    </svg>
+                    <span>إظهار رمز QR للكاشير</span>
+                </button>
+
+                <button onclick="openPaperCardModal()" class="py-3.5 px-5 rounded-2xl bg-white hover:bg-coffee-100 text-coffee-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2.5 border border-coffee-300">
+                    <svg class="w-5 h-5 text-coffee-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>معاينة القسيمة الورقية المطابقة</span>
+                </button>
+            </div>
+
+            <div class="mt-6 bg-white rounded-2xl p-5 shadow-sm border border-coffee-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-coffee-900 text-base flex items-center gap-2">
+                        <svg class="w-5 h-5 text-coffee-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>سجل الأختام والزيارات الأخيرة</span>
+                    </h3>
+                    <span id="cust-sheets-status" class="text-[11px] font-bold text-emerald-700">متصل بـ Google Sheets ✓</span>
+                </div>
+                <div id="cust-history-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-4 px-4 border-t border-coffee-200/80 bg-coffee-50/70">
+        <div class="max-w-5xl mx-auto text-center text-xs text-coffee-500">
+            <span>© مقهى رشفة | Rashfa Café — نظام الولاء الرقمي</span>
+        </div>
+    </footer>
+
+    <!-- نافذة QR -->
+    <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-qr')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
+            <span class="inline-block px-3 py-1 rounded-full bg-coffee-100 text-coffee-800 text-xs font-bold mb-2">أبرز الرمز للكاشير عند الدفع</span>
+            <h3 id="modal-qr-name" class="text-lg font-extrabold text-coffee-900">أحمد المنصوري</h3>
+            <p id="modal-qr-id" class="font-mono text-gold-600 font-extrabold text-base mt-0.5">#CF-101</p>
+            <div class="my-5 p-4 bg-white rounded-2xl border-2 border-dashed border-coffee-300 inline-block shadow-inner">
+                <div id="qr-canvas-container" class="flex items-center justify-center"></div>
+            </div>
+            <p id="modal-qr-link-hint" class="text-[11px] text-coffee-500 font-mono break-all mb-2"></p>
+            <p class="text-xs text-coffee-500">يمسحه الكاشير أو يفتح الرابط المباشر لبطاقة الزبون</p>
+        </div>
+    </div>
+
+    <!-- نافذة القسيمة الورقية -->
+    <div id="modal-paper" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-paper')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
+            <div class="mb-3">
+                <h3 class="text-lg font-extrabold text-coffee-900">تصميم القسيمة الورقية المطابقة</h3>
+                <p class="text-xs text-coffee-500">نفس الهوية البصرية للطباعة على ورق مقوى (9×5.5 سم)</p>
+            </div>
+            <div class="paper-texture rounded-2xl p-5 border-2 border-coffee-700 shadow-inner relative">
+                <div class="flex items-center justify-between border-b border-coffee-400/50 pb-3">
+                    <div>
+                        <h4 class="font-extrabold text-coffee-900 text-base">مقهى رشفة • Rashfa Café</h4>
+                        <p id="paper-card-subtitle" class="text-[11px] text-coffee-700">اشترِ 6 أكواب قهوة واحصل على السابع مجاناً</p>
+                    </div>
+                    <div id="paper-card-ratio" class="w-10 h-10 rounded-full border-2 border-coffee-800 flex items-center justify-center text-coffee-900 font-extrabold text-xs">6+1</div>
+                </div>
+                <div id="paper-card-grid" class="grid grid-cols-4 gap-2.5 my-4 text-center"></div>
+                <div class="flex items-center justify-between text-[10px] text-coffee-700 pt-2 border-t border-coffee-400/40">
+                    <span>الاسم: .................................</span>
+                    <span>تعتمد بختم الكاشير فقط</span>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-paper')" class="mt-4 w-full py-2.5 rounded-xl bg-coffee-100 hover:bg-coffee-200 text-coffee-900 font-bold text-sm transition">إغلاق المعاينة</button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل زبون جديد -->
+    <div id="modal-new-customer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-new-customer')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
+            <h3 class="text-lg font-extrabold text-coffee-900 mb-1">إصدار بطاقة ولاء جديدة</h3>
+            <p class="text-xs text-coffee-500 mb-4">سيتم إنشاء رقم عضوية ورمز QR حقيقي فوري للزبون</p>
+            <form onsubmit="createNewCustomer(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">اسم الزبون</label>
+                    <input type="text" id="new-cust-name" required placeholder="مثال: سارة العبدلي" class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">رقم الهاتف</label>
+                    <input type="tel" id="new-cust-phone" required placeholder="091-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm shadow transition mt-2">إنشاء البطاقة الرقمية</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
+        const STORAGE_KEY = 'rashfa_cafe_customer_v1';
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedCustomerId = urlParams.get('cid');
+
+        const defaultState = {
+            sheetsUrl: DEFAULT_GSHEET_URL,
+            settings: {
+                cupsRequired: 6,
+                vipThreshold: 6,
+                vipRewardName: 'كوب دبل مجاني'
+            },
+            customers: [
+                {
+                    id: 'CF-101',
+                    name: 'أحمد المنصوري',
+                    phone: '091-2345678',
+                    cups: 2,
+                    redeemedCount: 1,
+                    vipClaimedCount: 0,
+                    stamps: [
+                        { cup: 1, date: '12 ديسمبر • 09:30 ص' },
+                        { cup: 2, date: '14 ديسمبر • 05:15 م' }
+                    ]
+                }
+            ],
+            selectedCustomerId: 'CF-101'
+        };
+
+        let appState = loadState();
+
+        function buildCustomerDirectUrl(customerId) {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            return `${base}?cid=${encodeURIComponent(customerId)}`;
+        }
+
+        function updateUrlCustomerParam(customerId) {
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('cid', customerId);
+                window.history.replaceState({}, '', url.toString());
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const p = JSON.parse(saved);
+                    return { ...defaultState, ...p, sheetsUrl: p.sheetsUrl || DEFAULT_GSHEET_URL, settings: { ...defaultState.settings, ...(p.settings || {}) } };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-coffee-900 text-white border-gold-500',
+                info: 'bg-coffee-800 text-coffee-50 border-coffee-600',
+                warn: 'bg-red-700 text-white border-red-900'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-r-4 text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        async function postToSheets(payload) {
+            const url = appState.sheetsUrl || DEFAULT_GSHEET_URL;
+            if (!url) return false;
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                return !!data.ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncFromGoogleSheets(showMsg = false) {
+            const url = appState.sheetsUrl || DEFAULT_GSHEET_URL;
+            if (!url) return;
+            const icon = document.getElementById('cust-sync-icon');
+            if (icon) icon.classList.add('animate-spin');
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=getAll`);
+                const data = await res.json();
+                if (data && data.ok) {
+                    if (Array.isArray(data.customers) && data.customers.length > 0) {
+                        appState.customers = data.customers;
+                    }
+                    if (data.settings) {
+                        if (data.settings.cupsRequired) appState.settings.cupsRequired = Number(data.settings.cupsRequired);
+                        if (data.settings.vipThreshold) appState.settings.vipThreshold = Number(data.settings.vipThreshold);
+                        if (data.settings.vipRewardName) appState.settings.vipRewardName = String(data.settings.vipRewardName);
+                    }
+                    saveState();
+                    renderCustomerView();
+                    if (showMsg) showToast('✓ تمت المزامنة مع Google Sheets بنجاح', 'success');
+                } else if (showMsg) {
+                    showToast('تعذرت المزامنة مع Google Sheets', 'warn');
+                }
+            } catch (e) {
+                if (showMsg) showToast('خطأ في الاتصال بـ Google Sheets', 'warn');
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        function getVipStatus(customer) {
+            const threshold = Math.max(1, Number(appState.settings.vipThreshold) || 6);
+            const totalRedeemed = Number(customer.redeemedCount) || 0;
+            const claimed = Number(customer.vipClaimedCount) || 0;
+            const availableRewards = Math.max(0, Math.floor(totalRedeemed / threshold) - claimed);
+            return { threshold, totalRedeemed, availableRewards, currentCycleProgress: totalRedeemed % threshold, isReady: availableRewards > 0 };
+        }
+
+        function selectCustomerForView(id) {
+            appState.selectedCustomerId = id;
+            updateUrlCustomerParam(id);
+            saveState();
+            renderCustomerView();
+        }
+
+        function renderCustomerView() {
+            const req = appState.settings.cupsRequired;
+            document.getElementById('header-subtitle').textContent = `نظام الولاء الذكي • ${req} أكواب + الكوب ${req + 1} مجاني`;
+
+            const switcher = document.getElementById('customer-switcher');
+            switcher.innerHTML = appState.customers.map(c =>
+                `<option value="${c.id}" ${c.id === appState.selectedCustomerId ? 'selected' : ''}>${c.name} (${c.id}) — ${c.cups}/${req}</option>`
+            ).join('');
+
+            const customer = appState.customers.find(c => c.id === appState.selectedCustomerId) || appState.customers[0];
+            if (!customer) return;
+
+            document.getElementById('cust-card-name').textContent = customer.name;
+            document.getElementById('cust-card-phone').textContent = customer.phone;
+            document.getElementById('cust-card-id').textContent = `#${customer.id}`;
+            document.getElementById('cust-total-redeemed').textContent = `عدد مرات الاستفادة: ${customer.redeemedCount || 0}`;
+
+            const remaining = Math.max(0, req - customer.cups);
+            document.getElementById('cust-progress-text').textContent = `جمعت ${customer.cups} من ${req} أكواب`;
+            const remBadge = document.getElementById('cust-remaining-text');
+            if (remaining === 0) {
+                remBadge.textContent = `🎉 كوبك الـ ${req + 1} المجاني جاهز الآن!`;
+                remBadge.className = 'text-coffee-950 font-extrabold text-xs bg-gold-400 px-3 py-1 rounded-lg animate-pulse';
+            } else {
+                remBadge.textContent = remaining === 1 ? 'متبقي كوب واحد فقط للمجاني!' : `متبقي ${remaining} أكواب للمجاني`;
+                remBadge.className = 'text-gold-400 font-bold text-xs bg-coffee-800/90 px-2.5 py-1 rounded-lg';
+            }
+
+            let cupsHtml = '';
+            for (let i = 1; i <= req; i++) {
+                const isStamped = i <= customer.cups;
+                const stampInfo = (customer.stamps || [])[i - 1];
+                cupsHtml += isStamped
+                    ? `<div class="relative rounded-2xl bg-gradient-to-b from-gold-400/25 to-gold-600/20 border-2 border-gold-400 p-3 flex flex-col items-center justify-center text-center shadow-inner">
+                        <div class="w-10 h-10 rounded-full bg-gold-500 text-coffee-950 flex items-center justify-center shadow-md mb-1.5">☕</div>
+                        <span class="text-xs font-extrabold text-gold-300">كوب #${i}</span>
+                        <span class="text-[10px] text-coffee-200 mt-0.5 leading-tight">${stampInfo ? stampInfo.date.split('•')[0] : 'مختوم'}</span>
+                        <span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center font-bold">✓</span>
+                    </div>`
+                    : `<div class="rounded-2xl bg-coffee-800/50 border border-dashed border-coffee-600 p-3 flex flex-col items-center justify-center text-center opacity-60">
+                        <div class="w-10 h-10 rounded-full bg-coffee-800 text-coffee-400 flex items-center justify-center mb-1.5 border border-coffee-700"><span class="font-bold text-sm">${i}</span></div>
+                        <span class="text-xs font-semibold text-coffee-400">بانتظار الختم</span>
+                    </div>`;
+            }
+
+            const isFreeReady = customer.cups >= req;
+            cupsHtml += `
+                <div class="col-span-3 sm:col-span-2 rounded-2xl p-3 flex flex-col items-center justify-center text-center border-2 transition-all ${
+                    isFreeReady ? 'bg-gradient-to-br from-gold-400 to-gold-600 border-white text-coffee-950 free-cup-ready shadow-lg' : 'bg-coffee-800/40 border-dashed border-gold-500/40 text-coffee-300'
+                }">
+                    <div class="text-2xl mb-1">${isFreeReady ? '🎁☕' : '🎁'}</div>
+                    <span class="text-xs font-extrabold ${isFreeReady ? 'text-coffee-950' : 'text-gold-400'}">الكوب الـ ${req + 1} مجاناً</span>
+                    <span class="text-[10px] font-bold mt-0.5 ${isFreeReady ? 'text-coffee-900' : 'text-coffee-400'}">${isFreeReady ? 'جاهز للاستلام عند الكاشير!' : `يُفتح بعد ${req} أكواب`}</span>
+                </div>`;
+            document.getElementById('cups-grid').innerHTML = cupsHtml;
+
+            const vip = getVipStatus(customer);
+            const vipBox = document.getElementById('cust-vip-box');
+            document.getElementById('cust-vip-title').textContent = `مكافأة إضافية: ${appState.settings.vipRewardName}`;
+            if (vip.isReady) {
+                vipBox.className = 'relative mt-5 p-3.5 rounded-2xl bg-gradient-to-l from-purple-700/80 to-indigo-800/80 border-2 border-amber-300 vip-ready';
+                document.getElementById('cust-vip-badge').textContent = `متاح ${vip.availableRewards} 🎁`;
+                document.getElementById('cust-vip-bar').style.width = '100%';
+                document.getElementById('cust-vip-status').textContent = `مبروك! أتممت ${vip.totalRedeemed} استفادات كاملة، يمكنك استلام "${appState.settings.vipRewardName}" الآن!`;
+            } else {
+                vipBox.className = 'relative mt-5 p-3.5 rounded-2xl bg-coffee-800/70 border border-coffee-600/80';
+                document.getElementById('cust-vip-badge').textContent = `${vip.currentCycleProgress} / ${vip.threshold}`;
+                document.getElementById('cust-vip-bar').style.width = `${Math.min(100, Math.round((vip.currentCycleProgress / vip.threshold) * 100))}%`;
+                document.getElementById('cust-vip-status').textContent = `الاستفادة من العرض: ${vip.currentCycleProgress} / ${vip.threshold} للمكافأة الإضافية (الإجمالي: ${vip.totalRedeemed})`;
+            }
+
+            const historyList = document.getElementById('cust-history-list');
+            if (!customer.stamps || customer.stamps.length === 0) {
+                historyList.innerHTML = `<p class="text-xs text-coffee-400 text-center py-4">لا توجد أختام في الدورة الحالية بعد. اطلب قهوتك الأولى!</p>`;
+            } else {
+                historyList.innerHTML = [...customer.stamps].reverse().map(s => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-coffee-50 border border-coffee-100 text-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-gold-500/20 text-coffee-800 font-extrabold flex items-center justify-center">#${s.cup}</span>
+                            <span class="font-bold text-coffee-900">ختم كوب قهوة معتمد</span>
+                        </div>
+                        <span class="text-coffee-500">${s.date}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openCustomerQrModal() {
+            const customer = appState.customers.find(c => c.id === appState.selectedCustomerId) || appState.customers[0];
+            if (!customer) return;
+            const directUrl = buildCustomerDirectUrl(customer.id);
+            document.getElementById('modal-qr-name').textContent = customer.name;
+            document.getElementById('modal-qr-id').textContent = `#${customer.id}`;
+            document.getElementById('modal-qr-link-hint').textContent = directUrl;
+            const container = document.getElementById('qr-canvas-container');
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, { text: directUrl, width: 180, height: 180, colorDark: '#26170C', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
+            }
+            document.getElementById('modal-qr').classList.remove('hidden');
+        }
+
+        function openPaperCardModal() {
+            const req = appState.settings.cupsRequired;
+            document.getElementById('paper-card-subtitle').textContent = `اشترِ ${req} أكواب قهوة واحصل على الكوب ${req + 1} مجاناً`;
+            document.getElementById('paper-card-ratio').textContent = `${req}+1`;
+            let html = '';
+            for (let i = 1; i <= req; i++) {
+                html += `<div class="aspect-square rounded-full border-2 ${i <= 2 ? 'border-coffee-700 bg-coffee-800/10 text-coffee-900' : 'border-dashed border-coffee-500 text-coffee-500'} flex flex-col items-center justify-center"><span class="text-xs font-extrabold">${i <= 2 ? `ختم ${i}` : i}</span></div>`;
+            }
+            html += `<div class="col-span-2 rounded-2xl border-2 border-gold-600 bg-gold-400/25 flex items-center justify-center gap-1.5 px-2 py-2"><span class="text-base">🎁</span><span class="text-xs font-extrabold text-coffee-900">الكوب ${req + 1} مجاناً</span></div>`;
+            document.getElementById('paper-card-grid').innerHTML = html;
+            document.getElementById('modal-paper').classList.remove('hidden');
+        }
+
+        function openNewCustomerModal() {
+            document.getElementById('new-cust-name').value = '';
+            document.getElementById('new-cust-phone').value = '';
+            document.getElementById('modal-new-customer').classList.remove('hidden');
+        }
+
+        function createNewCustomer(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-cust-name').value.trim();
+            const phone = document.getElementById('new-cust-phone').value.trim();
+            if (!name || !phone) return;
+            let maxNum = 100;
+            appState.customers.forEach(c => {
+                const n = parseInt((c.id || '').replace(/\D/g, ''), 10);
+                if (!isNaN(n) && n > maxNum) maxNum = n;
+            });
+            const newId = `CF-${maxNum + 1}`;
+            const newCustomer = { id: newId, name, phone, cups: 0, redeemedCount: 0, vipClaimedCount: 0, stamps: [] };
+            appState.customers.push(newCustomer);
+            appState.selectedCustomerId = newId;
+            updateUrlCustomerParam(newId);
+            saveState();
+            postToSheets({ action: 'saveCustomer', customer: newCustomer });
+            closeModal('modal-new-customer');
+            renderCustomerView();
+            showToast(`تم إنشاء بطاقة الولاء للزبون ${name} (#${newId})`, 'success');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        window.onload = async function() {
+            await syncFromGoogleSheets(false);
+            if (requestedCustomerId) {
+                const clean = requestedCustomerId.trim().replace('#', '').toUpperCase();
+                const exists = appState.customers.find(c => c.id.toUpperCase() === clean);
+                if (exists) {
+                    appState.selectedCustomerId = exists.id;
+                    saveState();
+                }
+            }
+            renderCustomerView();
+        };
+    </script>
+</body>
+</html>
