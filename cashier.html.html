@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقهى رشفة | لوحة الكاشير والإدارة</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <meta name="theme-color" content="#26170C">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] },
+                    colors: {
+                        coffee: {
+                            50: '#FDFBF7', 100: '#F7F1E8', 200: '#EBE0D0',
+                            300: '#D7C2A6', 400: '#B89772', 500: '#9A724B',
+                            600: '#7B5434', 700: '#5C3C24', 800: '#3E2716',
+                            900: '#26170C', 950: '#180E07',
+                        },
+                        gold: { 400: '#E5B54F', 500: '#D49B2A', 600: '#B37D19' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #F7F1E8; color: #26170C; font-family: 'Cairo', sans-serif; overflow-x: hidden; }
+        #qr-canvas-container img, #qr-canvas-container canvas { margin: 0 auto; border-radius: 0.75rem; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-coffee-700 selection:text-white">
+
+    <header class="sticky top-0 z-40 bg-coffee-900/95 backdrop-blur-md text-coffee-50 border-b border-coffee-700 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 select-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-coffee-900 shadow-md">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 1v3M10 1v3M14 1v3" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight tracking-wide text-white">مقهى رشفة <span class="text-gold-400 font-normal text-sm">| لوحة الكاشير</span></h1>
+                    <p id="header-subtitle" class="text-xs text-coffee-300">إدارة الأختام والمكافآت والبحث برقم العضوية</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-sync-sheets" onclick="syncWithGoogleSheets(true)" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
+                    <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span>مزامنة الشيت</span>
+                </button>
+                <button onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-coffee-800 hover:bg-coffee-700 text-coffee-100 border border-coffee-600 text-xs font-bold transition">
+                    ⚙️ الإعدادات
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-200 space-y-3">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <input type="text" id="cashier-search" oninput="renderCustomerList()" placeholder="ابحث برقم العضوية (مثل CF-482910) أو الاسم أو الهاتف..." class="w-full pr-4 pl-10 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                    <span class="absolute left-3 top-2.5 text-coffee-400">🔍</span>
+                </div>
+                <button onclick="openScannerModal()" class="px-4 py-2.5 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm transition flex items-center justify-center gap-2 shrink-0">
+                    <span>📷 مسح QR الزبون</span>
+                </button>
+                <button onclick="openNewCustomerModal()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-coffee-950 font-extrabold text-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                    <span>+ زبون جديد</span>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-coffee-600 pt-1">
+                <span id="cashier-sheets-status" class="font-bold text-emerald-700">جاري الاتصال بـ Google Sheets...</span>
+                <span id="customers-count-label">عدد الزبائن: 0</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-coffee-200">
+                <h2 class="font-extrabold text-coffee-900 text-sm mb-3">قائمة الزبائن (مطابقة البحث)</h2>
+                <div id="cashier-customer-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-coffee-200">
+                <div id="selected-customer-empty" class="text-center py-12 text-coffee-400 text-sm">
+                    اختر زبوناً من القائمة أو ابحث برقم العضوية (`CF-...`) أو امسح رمز QR للبدء.
+                </div>
+
+                <div id="selected-customer-panel" class="hidden space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-coffee-100 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 id="sel-name" class="text-xl font-extrabold text-coffee-900"></h3>
+                                <span id="sel-id" class="px-2.5 py-0.5 rounded-lg bg-coffee-100 text-coffee-800 font-mono text-xs font-extrabold"></span>
+                            </div>
+                            <p id="sel-phone" class="text-xs text-coffee-500 font-mono mt-1" dir="ltr"></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openCustomerQrModal()" class="px-3 py-1.5 rounded-xl bg-coffee-100 hover:bg-coffee-200 text-coffee-900 text-xs font-bold transition">
+                                رمز QR والرابط
+                            </button>
+                            <button onclick="deleteSelectedCustomer()" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                                حذف
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="p-3 rounded-2xl bg-coffee-50 border border-coffee-200">
+                            <span class="block text-[11px] text-coffee-500">الأكواب الحالية</span>
+                            <span id="sel-cups" class="text-lg font-extrabold text-coffee-900">0 / 6</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-coffee-50 border border-coffee-200">
+                            <span class="block text-[11px] text-coffee-500">مرات الكوب المجاني</span>
+                            <span id="sel-redeemed" class="text-lg font-extrabold text-gold-600">0</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-coffee-50 border border-coffee-200">
+                            <span class="block text-[11px] text-coffee-500">مكافأة VIP</span>
+                            <span id="sel-vip" class="text-sm font-extrabold text-purple-700 block mt-1">0</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="btn-add-cup" onclick="addCupStamp()" class="py-3 px-4 rounded-2xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm shadow transition">
+                            ☕ إضافة ختم كوب (+1)
+                        </button>
+                        <button id="btn-redeem-free" onclick="redeemFreeCup()" class="py-3 px-4 rounded-2xl bg-gold-500 hover:bg-gold-600 text-coffee-950 font-extrabold text-sm shadow transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            🎁 تسليم الكوب المجاني
+                        </button>
+                        <button id="btn-claim-vip" onclick="claimVipReward()" class="sm:col-span-2 py-2.5 px-4 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            👑 تسليم مكافأة VIP الإضافية
+                        </button>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-extrabold text-coffee-700 mb-2">سجل الأختام للزبون</h4>
+                        <div id="sel-stamps" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-new-customer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-new-customer')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
+            <h3 class="text-lg font-extrabold text-coffee-900 mb-3">إضافة زبون جديد</h3>
+            <form onsubmit="createCustomerFromCashier(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">اسم الزبون</label>
+                    <input type="text" id="new-c-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">رقم الهاتف</label>
+                    <input type="tel" id="new-c-phone" required class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm">حفظ وإنشاء رقم عضوية</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-qr')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
+            <h3 id="qr-c-name" class="text-lg font-extrabold text-coffee-900"></h3>
+            <p id="qr-c-id" class="font-mono text-gold-600 font-extrabold text-sm mt-0.5"></p>
+            <div class="my-4 p-3 bg-white rounded-2xl border border-coffee-200 inline-block">
+                <div id="qr-canvas-container"></div>
+            </div>
+            <input id="qr-c-link" readonly onclick="this.select()" class="w-full px-3 py-2 rounded-xl bg-coffee-50 border border-coffee-200 text-[11px] font-mono text-coffee-700">
+        </div>
+    </div>
+
+    <div id="modal-scanner" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeScannerModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
+            <h3 class="text-base font-extrabold text-coffee-900 mb-3">مسح رمز QR الخاص بالزبون</h3>
+            <div id="qr-reader" class="w-full rounded-2xl overflow-hidden bg-coffee-950 min-h-[240px]"></div>
+        </div>
+    </div>
+
+    <div id="modal-settings" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
+            <button onclick="closeModal('modal-settings')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
+            <h3 class="text-lg font-extrabold text-coffee-900 mb-3">إعدادات نظام الولاء</h3>
+            <form onsubmit="saveLoyaltySettings(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">عدد الأكواب قبل الكوب المجاني</label>
+                    <input type="number" id="set-cups-req" min="1" max="30" required class="w-full px-3.5 py-2 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">عدد الاستفادات لمكافأة VIP</label>
+                    <input type="number" id="set-vip-th" min="1" max="50" required class="w-full px-3.5 py-2 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">اسم مكافأة VIP الإضافية</label>
+                    <input type="text" id="set-vip-name" required class="w-full px-3.5 py-2 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm">حفظ ومزامنة الإعدادات</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
+        const CUSTOMER_APP_BASE_URL = 'https://rajoob2004-cmyk.github.io/rashfa-cafe/';
+        const CASHIER_STORAGE_KEY = 'rashfa_cashier_state_v2';
+
+        const defaultState = {
+            customers: [],
+            selectedId: '',
+            settings: {
+                cupsRequired: 6,
+                vipThreshold: 6,
+                vipRewardName: 'كوب دبل مجاني'
+            }
+        };
+
+        let appState = loadCashierState();
+        let html5QrCode = null;
+
+        function loadCashierState() {
+            try {
+                const raw = localStorage.getItem(CASHIER_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+                        selectedId: parsed.selectedId || '',
+                        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+                    };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveCashierState() {
+            try { localStorage.setItem(CASHIER_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-coffee-900 text-white border-gold-500',
+                warn: 'bg-red-700 text-white border-red-900',
+                info: 'bg-coffee-800 text-white border-coffee-500'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-r-4 text-sm font-bold transition-all duration-300 ${styles[type] || styles.success}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.add('opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        async function postToSheets(payload) {
+            try {
+                const res = await fetch(DEFAULT_GSHEET_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                return !!data.ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function syncWithGoogleSheets(showMsg = false) {
+            const icon = document.getElementById('sync-icon');
+            const statusEl = document.getElementById('cashier-sheets-status');
+            if (icon) icon.classList.add('animate-spin');
+
+            try {
+                const sep = DEFAULT_GSHEET_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${DEFAULT_GSHEET_URL}${sep}action=getAll`);
+                const data = await res.json();
+                if (data && data.ok) {
+                    appState.customers = Array.isArray(data.customers) ? data.customers : [];
+                    if (data.settings) {
+                        appState.settings.cupsRequired = Number(data.settings.cupsRequired) || 6;
+                        appState.settings.vipThreshold = Number(data.settings.vipThreshold) || 6;
+                        appState.settings.vipRewardName = String(data.settings.vipRewardName || 'كوب دبل مجاني');
+                    }
+                    if (!appState.customers.some(c => c.id === appState.selectedId)) {
+                        appState.selectedId = appState.customers[0] ? appState.customers[0].id : '';
+                    }
+                    saveCashierState();
+                    renderCustomerList();
+                    renderSelectedCustomer();
+                    if (statusEl) {
+                        statusEl.textContent = 'متصل بـ Google Sheets ✓';
+                        statusEl.className = 'font-bold text-emerald-700';
+                    }
+                    if (showMsg) showToast('✓ تمت مزامنة البيانات مع Google Sheets', 'success');
+                }
+            } catch (e) {
+                if (statusEl) {
+                    statusEl.textContent = 'تعذر الاتصال بـ Google Sheets';
+                    statusEl.className = 'font-bold text-red-600';
+                }
+                if (showMsg) showToast('خطأ في الاتصال بـ Google Sheets', 'warn');
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        function getSelectedCustomer() {
+            return appState.customers.find(c => c.id === appState.selectedId) || null;
+        }
+
+        function getVipInfo(customer) {
+            const threshold = Math.max(1, Number(appState.settings.vipThreshold) || 6);
+            const redeemed = Number(customer?.redeemedCount) || 0;
+            const claimed = Number(customer?.vipClaimedCount) || 0;
+            const available = Math.max(0, Math.floor(redeemed / threshold) - claimed);
+            return { threshold, redeemed, claimed, available, cycle: redeemed % threshold };
+        }
+
+        function renderCustomerList() {
+            const q = (document.getElementById('cashier-search').value || '').trim().toLowerCase();
+            const normalizedQ = q.replace('#', '');
+            const filtered = appState.customers.filter(c => {
+                const idMatch = String(c.id || '').toLowerCase().includes(normalizedQ);
+                const nameMatch = String(c.name || '').toLowerCase().includes(q);
+                const phoneMatch = String(c.phone || '').toLowerCase().includes(q);
+                return !q || idMatch || nameMatch || phoneMatch;
+            });
+
+            if (normalizedQ && filtered.length === 1 && String(filtered[0].id || '').toLowerCase() === normalizedQ) {
+                appState.selectedId = filtered[0].id;
+                saveCashierState();
+                renderSelectedCustomer();
+            }
+
+            document.getElementById('customers-count-label').textContent = `عدد الزبائن: ${filtered.length}`;
+            const listEl = document.getElementById('cashier-customer-list');
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<p class="text-xs text-coffee-400 text-center py-8">لا توجد سجلات مطابقة.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => {
+                const active = c.id === appState.selectedId;
+                return `
+                    <button onclick="selectCustomer('${c.id}')" class="w-full text-right p-3 rounded-xl border transition flex items-center justify-between gap-2 ${
+                        active ? 'bg-coffee-900 text-white border-coffee-900 shadow' : 'bg-coffee-50/70 hover:bg-coffee-100 text-coffee-900 border-coffee-200'
+                    }">
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-sm truncate">${c.name}</div>
+                            <div class="text-[11px] font-mono ${active ? 'text-gold-400' : 'text-coffee-500'}">#${c.id} • ${c.phone}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 ${
+                            active ? 'bg-gold-500 text-coffee-950' : 'bg-white text-coffee-800 border border-coffee-200'
+                        }">${c.cups || 0}/${appState.settings.cupsRequired}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCustomer(id) {
+            appState.selectedId = id;
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+        }
+
+        function renderSelectedCustomer() {
+            const c = getSelectedCustomer();
+            const emptyBox = document.getElementById('selected-customer-empty');
+            const panel = document.getElementById('selected-customer-panel');
+
+            if (!c) {
+                emptyBox.classList.remove('hidden');
+                panel.classList.add('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            panel.classList.remove('hidden');
+
+            const req = Number(appState.settings.cupsRequired) || 6;
+            const cups = Number(c.cups) || 0;
+            const vip = getVipInfo(c);
+
+            document.getElementById('sel-name').textContent = c.name;
+            document.getElementById('sel-id').textContent = `#${c.id}`;
+            document.getElementById('sel-phone').textContent = c.phone;
+            document.getElementById('sel-cups').textContent = `${cups} / ${req}`;
+            document.getElementById('sel-redeemed').textContent = Number(c.redeemedCount) || 0;
+            document.getElementById('sel-vip').textContent = vip.available > 0 ? `متاح (${vip.available})` : `${vip.cycle} / ${vip.threshold}`;
+
+            document.getElementById('btn-redeem-free').disabled = cups < req;
+            document.getElementById('btn-claim-vip').disabled = vip.available <= 0;
+
+            const stamps = Array.isArray(c.stamps) ? c.stamps : [];
+            const stampsBox = document.getElementById('sel-stamps');
+            if (!stamps.length) {
+                stampsBox.innerHTML = `<p class="text-coffee-400 text-center py-3">لا توجد أختام مسجلة حالياً.</p>`;
+            } else {
+                stampsBox.innerHTML = [...stamps].reverse().map(s => `
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-coffee-50 border border-coffee-100">
+                        <span class="font-bold text-coffee-900">ختم كوب #${s.cup}</span>
+                        <span class="text-coffee-500">${s.date || ''}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function formatNowArabic() {
+            return new Date().toLocaleString('ar-EG', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function addCupStamp() {
+            const c = getSelectedCustomer();
+            if (!c) return;
+            const req = Number(appState.settings.cupsRequired) || 6;
+            if ((Number(c.cups) || 0) >= req) {
+                showToast('البطاقة مكتملة؛ سلّم الكوب المجاني أولاً', 'info');
+                return;
+            }
+            c.cups = (Number(c.cups) || 0) + 1;
+            c.stamps = Array.isArray(c.stamps) ? c.stamps : [];
+            c.stamps.push({ cup: c.cups, date: formatNowArabic() });
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(ok ? `✓ تم إضافة ختم #${c.cups} وحفظه في الشيت` : 'تم الحفظ محلياً؛ تحقق من اتصال الشيت', ok ? 'success' : 'warn');
+        }
+
+        async function redeemFreeCup() {
+            const c = getSelectedCustomer();
+            if (!c) return;
+            const req = Number(appState.settings.cupsRequired) || 6;
+            if ((Number(c.cups) || 0) < req) return;
+            c.cups = 0;
+            c.redeemedCount = (Number(c.redeemedCount) || 0) + 1;
+            c.stamps = [];
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(ok ? '🎁 تم تسليم الكوب المجاني وتحديث الشيت' : 'تم التحديث محلياً', ok ? 'success' : 'warn');
+        }
+
+        async function claimVipReward() {
+            const c = getSelectedCustomer();
+            if (!c) return;
+            const vip = getVipInfo(c);
+            if (vip.available <= 0) return;
+            c.vipClaimedCount = (Number(c.vipClaimedCount) || 0) + 1;
+            saveCashierState();
+            renderSelectedCustomer();
+            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(ok ? '👑 تم تسليم مكافأة VIP وتحديث الشيت' : 'تم التحديث محلياً', ok ? 'success' : 'warn');
+        }
+
+        async function createCustomerFromCashier(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-c-name').value.trim();
+            const phone = document.getElementById('new-c-phone').value.trim();
+            if (!name || !phone) return;
+            const id = `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+            const newC = { id, name, phone, cups: 0, redeemedCount: 0, vipClaimedCount: 0, stamps: [] };
+            appState.customers.unshift(newC);
+            appState.selectedId = id;
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+            closeModal('modal-new-customer');
+            document.getElementById('new-c-name').value = '';
+            document.getElementById('new-c-phone').value = '';
+            const ok = await postToSheets({ action: 'saveCustomer', customer: newC });
+            showToast(ok ? `✓ تم إنشاء البطاقة #${id}` : 'تمت الإضافة محلياً', ok ? 'success' : 'warn');
+        }
+
+        async function deleteSelectedCustomer() {
+            const c = getSelectedCustomer();
+            if (!c) return;
+            const id = c.id;
+            appState.customers = appState.customers.filter(item => item.id !== id);
+            appState.selectedId = appState.customers[0] ? appState.customers[0].id : '';
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+            await postToSheets({ action: 'deleteCustomer', id });
+            showToast(`تم حذف الزبون #${id}`, 'info');
+        }
+
+        function openCustomerQrModal() {
+            const c = getSelectedCustomer();
+            if (!c) return;
+            const link = `${CUSTOMER_APP_BASE_URL}?cid=${encodeURIComponent(c.id)}`;
+            document.getElementById('qr-c-name').textContent = c.name;
+            document.getElementById('qr-c-id').textContent = `#${c.id}`;
+            document.getElementById('qr-c-link').value = link;
+            const box = document.getElementById('qr-canvas-container');
+            box.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(box, { text: link, width: 170, height: 170, colorDark: '#26170C', colorLight: '#FFFFFF' });
+            }
+            document.getElementById('modal-qr').classList.remove('hidden');
+        }
+
+        function openScannerModal() {
+            document.getElementById('modal-scanner').classList.remove('hidden');
+            if (typeof Html5Qrcode === 'undefined') return;
+            html5QrCode = new Html5Qrcode('qr-reader');
+            html5QrCode.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 200, height: 200 } },
+                (decodedText) => {
+                    try {
+                        const url = new URL(decodedText);
+                        const cid = (url.searchParams.get('cid') || '').trim().toUpperCase();
+                        if (cid) {
+                            document.getElementById('cashier-search').value = cid;
+                            appState.selectedId = cid;
+                            saveCashierState();
+                            renderCustomerList();
+                            renderSelectedCustomer();
+                            closeScannerModal();
+                            showToast(`تم تحديد العضوية ${cid}`, 'success');
+                        }
+                    } catch (e) {
+                        const rawId = decodedText.trim().toUpperCase();
+                        document.getElementById('cashier-search').value = rawId;
+                        renderCustomerList();
+                        closeScannerModal();
+                    }
+                },
+                () => {}
+            ).catch(() => {});
+        }
+
+        function closeScannerModal() {
+            if (html5QrCode) {
+                html5QrCode.stop().catch(() => {}).finally(() => {
+                    html5QrCode.clear().catch(() => {});
+                    html5QrCode = null;
+                });
+            }
+            closeModal('modal-scanner');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('set-cups-req').value = appState.settings.cupsRequired;
+            document.getElementById('set-vip-th').value = appState.settings.vipThreshold;
+            document.getElementById('set-vip-name').value = appState.settings.vipRewardName;
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        async function saveLoyaltySettings(e) {
+            e.preventDefault();
+            appState.settings.cupsRequired = Math.max(1, Number(document.getElementById('set-cups-req').value) || 6);
+            appState.settings.vipThreshold = Math.max(1, Number(document.getElementById('set-vip-th').value) || 6);
+            appState.settings.vipRewardName = document.getElementById('set-vip-name').value.trim() || 'كوب دبل مجاني';
+            saveCashierState();
+            renderCustomerList();
+            renderSelectedCustomer();
+            closeModal('modal-settings');
+            const ok = await postToSheets({ action: 'saveSettings', settings: appState.settings });
+            showToast(ok ? '✓ تم حفظ ومزامنة الإعدادات' : 'تم الحفظ محلياً', ok ? 'success' : 'warn');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        window.onload = function() {
+            renderCustomerList();
+            renderSelectedCustomer();
+            syncWithGoogleSheets(false);
+        };
+    </script>
+</body>
+</html>
