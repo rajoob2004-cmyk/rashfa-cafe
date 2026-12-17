@@ -56,7 +56,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div id="cashier-header-actions" class="hidden items-center gap-2">
                 <button id="btn-sync-sheets" onclick="syncWithGoogleSheets(true)" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow">
                     <svg id="sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -66,13 +66,41 @@
                 <button onclick="openSettingsModal()" class="px-3 py-2 rounded-xl bg-coffee-800 hover:bg-coffee-700 text-coffee-100 border border-coffee-600 text-xs font-bold transition">
                     ⚙️ الإعدادات
                 </button>
+                <button onclick="lockCashierPanel()" class="px-3 py-2 rounded-xl bg-red-900/70 hover:bg-red-800 text-red-100 border border-red-700/60 text-xs font-bold transition">
+                    🔒 قفل
+                </button>
             </div>
         </div>
     </header>
 
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- نافذة رمز المرور PIN -->
+    <section id="pin-lock-screen" class="flex-1 flex items-center justify-center px-4 py-10">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-coffee-200 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-coffee-900 text-gold-400 flex items-center justify-center text-2xl shadow">
+                🔒
+            </div>
+            <div>
+                <h2 class="text-xl font-extrabold text-coffee-900">دخول لوحة الكاشير</h2>
+                <p class="text-xs text-coffee-500 mt-1">أدخل رمز المرور (PIN) لفتح إدارة الأختام والزبائن</p>
+            </div>
+
+            <form onsubmit="verifyCashierPin(event)" class="space-y-3">
+                <input type="password" id="cashier-pin-input" inputmode="numeric" autocomplete="current-password" required placeholder="أدخل رمز PIN" class="w-full px-4 py-3 rounded-2xl bg-coffee-50 border border-coffee-300 text-center font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                <p id="pin-error-text" class="text-xs font-bold text-red-600 hidden">رمز المرور غير صحيح، حاول مرة أخرى.</p>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-coffee-800 hover:bg-coffee-900 text-white font-extrabold text-sm shadow transition">
+                    فتح لوحة الكاشير
+                </button>
+            </form>
+
+            <p id="default-pin-note" class="text-[11px] text-coffee-400">
+                الرمز الافتراضي للتشغيل الأول: <span class="font-mono font-bold text-coffee-700">1234</span>
+            </p>
+        </div>
+    </section>
+
+    <main id="cashier-main-panel" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-coffee-200 space-y-3">
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
@@ -101,7 +129,7 @@
 
             <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-coffee-200">
                 <div id="selected-customer-empty" class="text-center py-12 text-coffee-400 text-sm">
-                    اختر زبوناً من القائمة أو ابحث برقم العضوية (`CF-...`) أو امسح رمز QR للبدء.
+                    اختر زبوناً من القائمة أو ابحث برقم العضوية (CF-...) أو امسح رمز QR للبدء.
                 </div>
 
                 <div id="selected-customer-panel" class="hidden space-y-5">
@@ -214,6 +242,10 @@
                     <label class="block text-xs font-bold text-coffee-700 mb-1">اسم مكافأة VIP الإضافية</label>
                     <input type="text" id="set-vip-name" required class="w-full px-3.5 py-2 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
                 </div>
+                <div>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">رمز مرور الكاشير (PIN)</label>
+                    <input type="text" id="set-staff-pin" minlength="4" required class="w-full px-3.5 py-2 rounded-xl bg-coffee-50 border border-coffee-300 text-sm font-mono">
+                </div>
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm">حفظ ومزامنة الإعدادات</button>
             </form>
         </div>
@@ -227,6 +259,8 @@
         const defaultState = {
             customers: [],
             selectedId: '',
+            staffPin: '1234',
+            pinChanged: false,
             settings: {
                 cupsRequired: 6,
                 vipThreshold: 6,
@@ -235,6 +269,7 @@
         };
 
         let appState = loadCashierState();
+        let isUnlocked = false;
         let html5QrCode = null;
 
         function loadCashierState() {
@@ -245,6 +280,8 @@
                     return {
                         customers: Array.isArray(parsed.customers) ? parsed.customers : [],
                         selectedId: parsed.selectedId || '',
+                        staffPin: parsed.staffPin ? String(parsed.staffPin) : '1234',
+                        pinChanged: Boolean(parsed.pinChanged),
                         settings: { ...defaultState.settings, ...(parsed.settings || {}) }
                     };
                 }
@@ -254,6 +291,54 @@
 
         function saveCashierState() {
             try { localStorage.setItem(CASHIER_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        }
+
+        function updateLockVisibility() {
+            const lockScreen = document.getElementById('pin-lock-screen');
+            const mainPanel = document.getElementById('cashier-main-panel');
+            const headerActions = document.getElementById('cashier-header-actions');
+            const defaultNote = document.getElementById('default-pin-note');
+
+            if (defaultNote) {
+                defaultNote.classList.toggle('hidden', Boolean(appState.pinChanged));
+            }
+
+            if (isUnlocked) {
+                lockScreen.classList.add('hidden');
+                mainPanel.classList.remove('hidden');
+                headerActions.classList.remove('hidden');
+                headerActions.classList.add('flex');
+            } else {
+                lockScreen.classList.remove('hidden');
+                mainPanel.classList.add('hidden');
+                headerActions.classList.add('hidden');
+                headerActions.classList.remove('flex');
+            }
+        }
+
+        function verifyCashierPin(e) {
+            e.preventDefault();
+            const entered = (document.getElementById('cashier-pin-input').value || '').trim();
+            const errEl = document.getElementById('pin-error-text');
+            if (entered === String(appState.staffPin || '1234')) {
+                isUnlocked = true;
+                errEl.classList.add('hidden');
+                document.getElementById('cashier-pin-input').value = '';
+                updateLockVisibility();
+                renderCustomerList();
+                renderSelectedCustomer();
+                syncWithGoogleSheets(false);
+                showToast('✓ تم فتح لوحة الكاشير', 'success');
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function lockCashierPanel() {
+            isUnlocked = false;
+            closeScannerModal();
+            updateLockVisibility();
+            showToast('تم قفل لوحة الكاشير', 'info');
         }
 
         function showToast(message, type = 'success') {
@@ -299,11 +384,16 @@
                         appState.settings.cupsRequired = Number(data.settings.cupsRequired) || 6;
                         appState.settings.vipThreshold = Number(data.settings.vipThreshold) || 6;
                         appState.settings.vipRewardName = String(data.settings.vipRewardName || 'كوب دبل مجاني');
+                        if (data.settings.staffPin) appState.staffPin = String(data.settings.staffPin);
+                        if (data.settings.pinChanged === true || data.settings.pinChanged === 'true') {
+                            appState.pinChanged = true;
+                        }
                     }
                     if (!appState.customers.some(c => c.id === appState.selectedId)) {
                         appState.selectedId = appState.customers[0] ? appState.customers[0].id : '';
                     }
                     saveCashierState();
+                    updateLockVisibility();
                     renderCustomerList();
                     renderSelectedCustomer();
                     if (statusEl) {
@@ -567,20 +657,34 @@
             document.getElementById('set-cups-req').value = appState.settings.cupsRequired;
             document.getElementById('set-vip-th').value = appState.settings.vipThreshold;
             document.getElementById('set-vip-name').value = appState.settings.vipRewardName;
+            document.getElementById('set-staff-pin').value = appState.staffPin || '1234';
             document.getElementById('modal-settings').classList.remove('hidden');
         }
 
         async function saveLoyaltySettings(e) {
             e.preventDefault();
+            const newPin = (document.getElementById('set-staff-pin').value || '').trim();
             appState.settings.cupsRequired = Math.max(1, Number(document.getElementById('set-cups-req').value) || 6);
             appState.settings.vipThreshold = Math.max(1, Number(document.getElementById('set-vip-th').value) || 6);
             appState.settings.vipRewardName = document.getElementById('set-vip-name').value.trim() || 'كوب دبل مجاني';
+            if (newPin.length >= 4) {
+                appState.staffPin = newPin;
+                appState.pinChanged = true;
+            }
             saveCashierState();
+            updateLockVisibility();
             renderCustomerList();
             renderSelectedCustomer();
             closeModal('modal-settings');
-            const ok = await postToSheets({ action: 'saveSettings', settings: appState.settings });
-            showToast(ok ? '✓ تم حفظ ومزامنة الإعدادات' : 'تم الحفظ محلياً', ok ? 'success' : 'warn');
+            const ok = await postToSheets({
+                action: 'saveSettings',
+                settings: {
+                    ...appState.settings,
+                    staffPin: appState.staffPin,
+                    pinChanged: appState.pinChanged
+                }
+            });
+            showToast(ok ? '✓ تم حفظ ومزامنة الإعدادات ورمز المرور' : 'تم الحفظ محلياً', ok ? 'success' : 'warn');
         }
 
         function closeModal(id) {
@@ -588,9 +692,7 @@
         }
 
         window.onload = function() {
-            renderCustomerList();
-            renderSelectedCustomer();
-            syncWithGoogleSheets(false);
+            updateLockVisibility();
         };
     </script>
 </body>
