@@ -83,7 +83,7 @@
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
         <div class="max-w-lg mx-auto bg-white rounded-2xl p-3.5 shadow-sm border border-coffee-200 flex items-center justify-between gap-2">
             <span id="active-user-pill" class="text-xs font-bold text-coffee-800 bg-coffee-100 px-3 py-1.5 rounded-lg truncate">
-                غير مسجل بعد
+                بانتظار تسجيل الاسم
             </span>
             <button id="btn-cust-sync" onclick="syncMyCard(true)" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
                 <svg id="cust-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@
                         <svg class="w-5 h-5 text-coffee-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span>سجل أختامك الأخيرة</span>
+                        <span>سجل أختامك وهداياك الخاصة</span>
                     </h3>
                     <span id="cust-sheets-status" class="text-[11px] font-bold text-emerald-700">مزامنة آمنة ✓</span>
                 </div>
@@ -189,7 +189,7 @@
             <div class="my-5 p-4 bg-white rounded-2xl border-2 border-dashed border-coffee-300 inline-block shadow-inner">
                 <div id="qr-canvas-container" class="flex items-center justify-center"></div>
             </div>
-            <p class="text-xs text-coffee-500">يمسحه الكاشير لإضافة الختم إلى بطاقتك فقط</p>
+            <p class="text-xs text-coffee-500">يمسحه الكاشير لتحديث رصيد بطاقتك فقط</p>
         </div>
     </div>
 
@@ -241,7 +241,7 @@
 
     <script>
         const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
-        const STORAGE_KEY = 'rashfa_my_card_v2';
+        const STORAGE_KEY = 'rashfa_card_solo_v3';
 
         const urlParams = new URLSearchParams(window.location.search);
         const requestedCustomerId = (urlParams.get('cid') || '').trim().replace('#', '').toUpperCase();
@@ -382,7 +382,7 @@
             const pill = document.getElementById('active-user-pill');
 
             if (!customer) {
-                pill.textContent = 'غير مسجل بعد';
+                pill.textContent = 'بانتظار تسجيل الاسم';
                 document.getElementById('cust-card-name').textContent = 'سجّل اسمك للبدء';
                 document.getElementById('cust-card-phone').textContent = '—';
                 document.getElementById('cust-card-id').textContent = '#---';
@@ -455,14 +455,27 @@
             }
 
             const historyList = document.getElementById('cust-history-list');
-            if (!customer.stamps || customer.stamps.length === 0) {
-                historyList.innerHTML = `<p class="text-xs text-coffee-400 text-center py-4">لا توجد أختام في الدورة الحالية بعد. اطلب قهوتك الأولى!</p>`;
+            const items = [];
+            if ((customer.redeemedCount || 0) > 0) {
+                items.push({ badge: '🎁', title: `استفدت من الكوب المجاني (${customer.redeemedCount} مرة)`, date: 'سجل المكافآت' });
+            }
+            if ((customer.vipClaimedCount || 0) > 0) {
+                items.push({ badge: '👑', title: `استلمت مكافأة إضافية: ${appState.settings.vipRewardName} (${customer.vipClaimedCount})`, date: 'مكافأة VIP' });
+            }
+            if (Array.isArray(customer.stamps)) {
+                [...customer.stamps].reverse().forEach(s => {
+                    items.push({ badge: `#${s.cup}`, title: 'ختم كوب قهوة معتمد', date: s.date || '' });
+                });
+            }
+
+            if (!items.length) {
+                historyList.innerHTML = `<p class="text-xs text-coffee-400 text-center py-4">لا توجد أختام أو هدايا مسجلة بعد. اطلب قهوتك الأولى!</p>`;
             } else {
-                historyList.innerHTML = [...customer.stamps].reverse().map(s => `
+                historyList.innerHTML = items.map(s => `
                     <div class="flex items-center justify-between p-2.5 rounded-xl bg-coffee-50 border border-coffee-100 text-xs">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-gold-500/20 text-coffee-800 font-extrabold flex items-center justify-center">#${s.cup}</span>
-                            <span class="font-bold text-coffee-900">ختم كوب قهوة معتمد</span>
+                            <span class="w-6 h-6 rounded-lg bg-gold-500/20 text-coffee-800 font-extrabold flex items-center justify-center">${s.badge}</span>
+                            <span class="font-bold text-coffee-900">${s.title}</span>
                         </div>
                         <span class="text-coffee-500">${s.date}</span>
                     </div>
