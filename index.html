@@ -7,14 +7,11 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <link rel="apple-touch-icon" href="./icon.svg">
-    <meta name="theme-color" content="#26170C">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="رشفة">
+    <meta name="theme-color" content="#1B0F07">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -23,13 +20,19 @@
                 extend: {
                     fontFamily: { sans: ['Cairo', 'Tajawal', 'sans-serif'] },
                     colors: {
-                        coffee: {
-                            50: '#FDFBF7', 100: '#F7F1E8', 200: '#EBE0D0',
-                            300: '#D7C2A6', 400: '#B89772', 500: '#9A724B',
-                            600: '#7B5434', 700: '#5C3C24', 800: '#3E2716',
-                            900: '#26170C', 950: '#180E07',
+                        espresso: {
+                            950: '#160C05',
+                            900: '#241409',
+                            800: '#3B2212',
+                            700: '#58351E',
+                            100: '#F5ECE1',
+                            50: '#FBF7F2'
                         },
-                        gold: { 400: '#E5B54F', 500: '#D49B2A', 600: '#B37D19' }
+                        amberGold: {
+                            500: '#E0A82E',
+                            400: '#F2C14E',
+                            100: '#FDF3D7'
+                        }
                     }
                 }
             }
@@ -37,218 +40,231 @@
     </script>
 
     <style>
-        body { background-color: #F7F1E8; color: #26170C; font-family: 'Cairo', sans-serif; overflow-x: hidden; }
-        @keyframes goldPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 155, 42, 0.45); }
-            50% { box-shadow: 0 0 0 12px rgba(212, 155, 42, 0); }
+        body {
+            background-color: #F4ECE1;
+            color: #241409;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
         }
-        .free-cup-ready { animation: goldPulse 2s infinite; }
-        @keyframes vipPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(147, 51, 234, 0.45); }
-            50% { box-shadow: 0 0 0 10px rgba(147, 51, 234, 0); }
+        .card-surface {
+            background: linear-gradient(145deg, #241409 0%, #3B2212 65%, #4E2E18 100%);
+            box-shadow: 0 18px 34px -12px rgba(22, 12, 5, 0.45);
         }
-        .vip-ready { animation: vipPulse 2s infinite; }
-        .paper-texture {
-            background-color: #FAF6EE;
-            background-image: radial-gradient(#D7C2A6 0.6px, transparent 0.6px);
-            background-size: 14px 14px;
+        #qr-canvas-container img, #qr-canvas-container canvas {
+            margin: 0 auto;
+            border-radius: 0.75rem;
         }
-        #qr-canvas-container img, #qr-canvas-container canvas { margin: 0 auto; border-radius: 0.75rem; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-coffee-700 selection:text-white">
+<body class="min-h-screen flex flex-col">
 
-    <header class="sticky top-0 z-40 bg-coffee-900/95 backdrop-blur-md text-coffee-50 border-b border-coffee-700 shadow-lg">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 select-none">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-coffee-900 shadow-md">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 1v3M10 1v3M14 1v3" />
-                    </svg>
+    <header class="sticky top-0 z-40 bg-espresso-950 text-white border-b border-espresso-800 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amberGold-500 text-espresso-950 flex items-center justify-center font-extrabold text-lg shrink-0">
+                    ☕
                 </div>
-                <div>
-                    <h1 class="font-extrabold text-lg leading-tight tracking-wide text-white">مقهى رشفة <span class="text-gold-400 font-normal text-sm">| Rashfa Café</span></h1>
-                    <p id="header-subtitle" class="text-xs text-coffee-300">نظام الولاء الذكي • 6 أكواب + الكوب 7 مجاني</p>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-base sm:text-lg text-white truncate">
+                        مقهى رشفة <span class="text-amberGold-400 text-xs sm:text-sm font-bold">| Rashfa</span>
+                    </h1>
+                    <p id="header-subtitle" class="text-xs text-espresso-100/80 truncate">
+                        6 أكواب + الكوب 7 مجاني
+                    </p>
                 </div>
             </div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-coffee-800/80 border border-coffee-700 text-xs text-gold-400 font-bold">
-                <span>★ بطاقتك الرقمية</span>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openRegisterModal()" class="px-3 py-2 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-amberGold-400 border border-espresso-700 text-xs font-bold transition">
+                    + تسجيل جديد
+                </button>
+                <button id="btn-logout" onclick="logoutCustomerSession()" class="hidden px-3 py-2 rounded-xl bg-red-950 hover:bg-red-900 text-red-200 border border-red-700/60 text-xs font-bold transition">
+                    خروج
+                </button>
             </div>
         </div>
     </header>
 
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-        <div class="max-w-lg mx-auto bg-white rounded-2xl p-3.5 shadow-sm border border-coffee-200 flex items-center justify-between gap-2">
-            <span id="active-user-pill" class="text-xs font-bold text-coffee-800 bg-coffee-100 px-3 py-1.5 rounded-lg truncate">
-                بانتظار تسجيل الاسم
-            </span>
-            <button id="btn-cust-sync" onclick="syncMyCard(true)" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 shrink-0">
-                <svg id="cust-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-                <span>تحديث رصيدي</span>
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- شاشة العودة بعد الخروج: الاسم محفوظ والتمييز يتم برقم العضوية الفريد CF-XXXXXX -->
+        <section id="locked-login-view" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-espresso-100 space-y-5">
+            <div class="space-y-1.5">
+                <span class="inline-block px-3 py-1 rounded-full bg-amberGold-100 text-espresso-900 text-xs font-extrabold">
+                    الاسم محفوظ للخصوصية • تمييز برقم العضوية
+                </span>
+                <h2 class="text-xl font-extrabold text-espresso-900">
+                    أهلاً بعودتك، <span id="saved-name-display" class="text-espresso-700"></span>
+                </h2>
+                <p class="text-xs text-espresso-600">
+                    لمنع أي التباس مع أرقام أو كلمات مرور مشابهة لأشخاص آخرين، أدخل رقم عضويتك الفريد (مثل CF-123456) للعودة إلى بطاقتك.
+                </p>
+            </div>
+
+            <form onsubmit="handleUnlockByMemberId(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-espresso-800 mb-1">
+                        رقم العضوية الخاص بك (CF-XXXXXX)
+                    </label>
+                    <input type="text" id="unlock-cid-input" required placeholder="مثال: CF-513672" class="w-full px-4 py-3 rounded-xl bg-espresso-50 border border-espresso-200 text-sm font-mono font-bold text-espresso-950 focus:outline-none focus:ring-2 focus:ring-espresso-700">
+                </div>
+                <p id="unlock-error-text" class="text-xs font-bold text-red-700 hidden"></p>
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-white font-extrabold text-sm transition">
+                        دخول إلى بطاقتي
+                    </button>
+                    <button type="button" onclick="openRegisterModal()" class="py-3 px-4 rounded-xl bg-espresso-100 hover:bg-espresso-200 text-espresso-900 font-bold text-sm transition">
+                        تسجيل اسم جديد
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- شاشة البدء الأولي -->
+        <section id="customer-empty-state" class="hidden bg-white rounded-3xl p-8 text-center shadow-md border border-espresso-100 space-y-4">
+            <h2 class="text-xl font-extrabold text-espresso-900">ابدأ بطاقة الولاء الخاصة بك</h2>
+            <p class="text-sm text-espresso-600 max-w-md mx-auto">
+                سجّل اسمك ورقم هاتفك لإنشاء بطاقتك ومتابعة أختامك تلقائياً.
+            </p>
+            <button onclick="openRegisterModal()" class="px-6 py-3 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-amberGold-400 font-extrabold text-sm shadow transition">
+                إنشاء البطاقة الآن
             </button>
-        </div>
+        </section>
 
-        <div class="max-w-lg mx-auto">
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-coffee-800 via-coffee-900 to-coffee-950 text-white shadow-2xl border border-coffee-700 p-6 sm:p-7">
-                <div class="absolute -top-16 -left-16 w-48 h-48 rounded-full bg-gold-500/10 blur-2xl pointer-events-none"></div>
-                <div class="absolute -bottom-20 -right-10 w-56 h-56 rounded-full bg-coffee-500/10 blur-2xl pointer-events-none"></div>
+        <!-- البطاقة النشطة -->
+        <section id="customer-active-view" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-espresso-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-espresso-800">
+                    <span>العضوية:</span>
+                    <span id="active-customer-pill" class="px-3 py-1 rounded-full bg-espresso-100 text-espresso-950 font-extrabold"></span>
+                    <span id="live-sync-badge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                        تزامن تلقائي نشط
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-customer-sync" onclick="refreshCustomerFromSheet(null, true)" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+                        <svg id="customer-sync-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>تحديث فوري</span>
+                    </button>
+                    <button onclick="openCustomerQrModal()" class="px-3.5 py-2 rounded-xl bg-amberGold-500 hover:bg-amberGold-400 text-espresso-950 text-xs font-extrabold transition">
+                        رمز QR
+                    </button>
+                </div>
+            </div>
 
-                <div class="relative flex items-start justify-between gap-4 border-b border-coffee-700/80 pb-4">
+            <div class="card-surface rounded-3xl p-6 text-white space-y-6">
+                <div class="flex items-start justify-between gap-4">
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-400 text-xs font-bold mb-2">
-                            <span>★ بطاقة ولاء رقمية</span>
-                        </div>
-                        <h2 id="cust-card-name" class="text-xl sm:text-2xl font-extrabold text-white">سجّل اسمك للبدء</h2>
-                        <p id="cust-card-phone" class="text-xs text-coffee-300 mt-0.5 font-mono" dir="ltr">—</p>
+                        <span class="inline-block px-3 py-1 rounded-full bg-amberGold-500/20 border border-amberGold-400/50 text-amberGold-400 text-xs font-bold mb-2">
+                            بطاقة رشفة الرقمية
+                        </span>
+                        <h2 id="card-customer-name" class="text-2xl font-extrabold text-white"></h2>
+                        <p id="card-customer-phone" class="text-xs text-espresso-100/80 font-mono mt-1" dir="ltr"></p>
                     </div>
                     <div class="text-left">
-                        <span class="block text-[11px] text-coffee-300">رقم العضوية</span>
-                        <span id="cust-card-id" class="inline-block mt-0.5 px-3 py-1 rounded-xl bg-coffee-800 border border-coffee-600 font-mono font-extrabold text-gold-400 text-sm tracking-wider">#---</span>
+                        <span class="block text-[11px] text-espresso-100/75">رقم العضوية</span>
+                        <span id="card-customer-id" class="font-mono text-sm font-extrabold text-amberGold-400 bg-black/30 px-3 py-1 rounded-lg border border-amberGold-400/30 inline-block mt-1"></span>
                     </div>
                 </div>
 
-                <div class="relative mt-4 flex items-center justify-between text-sm">
-                    <span id="cust-progress-text" class="text-coffee-100 font-semibold">جمعت 0 من 6 أكواب</span>
-                    <span id="cust-remaining-text" class="text-gold-400 font-bold text-xs bg-coffee-800/90 px-2.5 py-1 rounded-lg">متبقي 6 أكواب للمجاني</span>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                        <span id="progress-text" class="text-white"></span>
+                        <span id="progress-remaining" class="text-amberGold-400"></span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-black/35 overflow-hidden p-0.5">
+                        <div id="progress-bar-fill" class="h-full rounded-full bg-amberGold-400 transition-all duration-300" style="width: 0%"></div>
+                    </div>
                 </div>
 
-                <div id="cups-grid" class="relative mt-5 grid grid-cols-3 sm:grid-cols-4 gap-3"></div>
-
-                <div id="cust-vip-box" class="relative mt-5 p-3.5 rounded-2xl bg-coffee-800/70 border border-coffee-600/80">
-                    <div class="flex items-center justify-between text-xs mb-1.5">
-                        <span class="font-bold text-purple-300 flex items-center gap-1.5">
-                            <span>👑</span>
-                            <span id="cust-vip-title">مكافأة إضافية: كوب دبل مجاني</span>
-                        </span>
-                        <span id="cust-vip-badge" class="font-mono font-extrabold text-white bg-purple-600/40 px-2 py-0.5 rounded-md border border-purple-400/30">0 / 6</span>
-                    </div>
-                    <div class="w-full h-2 bg-coffee-950 rounded-full overflow-hidden">
-                        <div id="cust-vip-bar" class="h-full bg-gradient-to-l from-purple-400 to-amber-400 transition-all duration-500 rounded-full" style="width: 0%"></div>
-                    </div>
-                    <p id="cust-vip-status" class="text-[11px] text-coffee-300 mt-1.5">الاستفادة من العرض: 0 / 6 للمكافأة الإضافية</p>
-                </div>
-
-                <div class="relative mt-4 pt-4 border-t border-coffee-700/80 flex items-center justify-between gap-2 text-xs text-coffee-300">
-                    <div class="flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                        <span>تعتمد بختم الكاشير فقط</span>
-                    </div>
-                    <span class="font-bold text-gold-400 whitespace-nowrap" id="cust-total-redeemed">عدد مرات الاستفادة: 0</span>
-                </div>
+                <!-- أكواب مرقمة: باهتة قليلاً قبل التثبيت وواضحة ومضيئة عند التثبيت -->
+                <div id="stamps-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-3"></div>
             </div>
 
-            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button onclick="openCustomerQrModal()" class="py-3.5 px-5 rounded-2xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2.5 border border-coffee-700">
-                    <svg class="w-5 h-5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-                    </svg>
-                    <span>إظهار رمز QR للكاشير</span>
-                </button>
-                <button onclick="openPaperCardModal()" class="py-3.5 px-5 rounded-2xl bg-white hover:bg-coffee-100 text-coffee-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2.5 border border-coffee-300">
-                    <svg class="w-5 h-5 text-coffee-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                    </svg>
-                    <span>معاينة القسيمة الورقية</span>
-                </button>
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-espresso-100 space-y-4">
+                <div class="border-b border-espresso-100 pb-3">
+                    <h3 class="font-extrabold text-espresso-900 text-base">الأسماء المسجلة / العائلة</h3>
+                    <p class="text-xs text-espresso-600 mt-0.5">
+                        يمكنك إضافة أسماء أخرى لك أو لأفراد العائلة الذين لا يحضرون للمقهى، بشرط عدم تكرار الاسم.
+                    </p>
+                </div>
+
+                <div id="member-names-list" class="flex flex-wrap gap-2"></div>
+
+                <form onsubmit="addFamilyOrExtraName(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="extra-member-name" required placeholder="أضف اسماً جديداً غير مكرر..." class="flex-1 px-4 py-2.5 rounded-xl bg-espresso-50 border border-espresso-200 text-sm text-espresso-950 focus:outline-none focus:ring-2 focus:ring-espresso-700">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-white font-bold text-sm transition shrink-0">
+                        + إضافة الاسم
+                    </button>
+                </form>
+                <p id="extra-name-error" class="text-xs font-bold text-red-700 hidden"></p>
             </div>
 
-            <div class="mt-6 bg-white rounded-2xl p-5 shadow-sm border border-coffee-200">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-bold text-coffee-900 text-base flex items-center gap-2">
-                        <svg class="w-5 h-5 text-coffee-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span>سجل أختامك وهداياك الخاصة</span>
-                    </h3>
-                    <span id="cust-sheets-status" class="text-[11px] font-bold text-emerald-700">مزامنة آمنة ✓</span>
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-espresso-100 space-y-4">
+                <div class="flex items-center justify-between border-b border-espresso-100 pb-3">
+                    <h3 class="font-extrabold text-espresso-900 text-base">المكافآت والهدايا</h3>
+                    <span id="redeemed-count-badge" class="px-3 py-1 rounded-full bg-amberGold-100 text-espresso-950 text-xs font-extrabold"></span>
                 </div>
-                <div id="cust-history-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+                <div id="rewards-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
-        </div>
+
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-espresso-100 space-y-3">
+                <h3 class="font-extrabold text-espresso-900 text-base border-b border-espresso-100 pb-3">سجل الأختام</h3>
+                <div id="history-list" class="space-y-2"></div>
+            </div>
+        </section>
     </main>
 
-    <footer class="mt-auto py-4 px-4 border-t border-coffee-200/80 bg-coffee-50/70">
-        <div class="max-w-5xl mx-auto text-center text-xs text-coffee-500">
-            <span>© مقهى رشفة | Rashfa Café — نظام الولاء الرقمي</span>
-        </div>
-    </footer>
+    <!-- نافذة التسجيل الجديد -->
+    <div id="modal-register" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-espresso-100 relative">
+            <button onclick="closeModal('modal-register')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-espresso-100 hover:bg-espresso-200 text-espresso-900 font-bold">✕</button>
+            <h3 class="text-lg font-extrabold text-espresso-900 mb-1">تسجيل بطاقة جديدة</h3>
+            <p class="text-xs text-espresso-600 mb-4">يمكن استخدام نفس رقم الهاتف لاسم جديد بشرط عدم تكرار الاسم.</p>
 
-    <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-coffee-200 relative">
-            <button onclick="closeModal('modal-qr')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
-            <span class="inline-block px-3 py-1 rounded-full bg-coffee-100 text-coffee-800 text-xs font-bold mb-2">أبرز الرمز للكاشير عند الدفع</span>
-            <h3 id="modal-qr-name" class="text-lg font-extrabold text-coffee-900"></h3>
-            <p id="modal-qr-id" class="font-mono text-gold-600 font-extrabold text-base mt-0.5"></p>
-            <div class="my-5 p-4 bg-white rounded-2xl border-2 border-dashed border-coffee-300 inline-block shadow-inner">
-                <div id="qr-canvas-container" class="flex items-center justify-center"></div>
-            </div>
-            <p class="text-xs text-coffee-500">يمسحه الكاشير لتحديث رصيد بطاقتك فقط</p>
-        </div>
-    </div>
-
-    <div id="modal-paper" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-coffee-200 relative">
-            <button onclick="closeModal('modal-paper')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
-            <div class="mb-3">
-                <h3 class="text-lg font-extrabold text-coffee-900">تصميم القسيمة الورقية المطابقة</h3>
-                <p class="text-xs text-coffee-500">نفس الهوية البصرية للطباعة على ورق مقوى (9×5.5 سم)</p>
-            </div>
-            <div class="paper-texture rounded-2xl p-5 border-2 border-coffee-700 shadow-inner relative">
-                <div class="flex items-center justify-between border-b border-coffee-400/50 pb-3">
-                    <div>
-                        <h4 class="font-extrabold text-coffee-900 text-base">مقهى رشفة • Rashfa Café</h4>
-                        <p id="paper-card-subtitle" class="text-[11px] text-coffee-700">اشترِ 6 أكواب قهوة واحصل على السابع مجاناً</p>
-                    </div>
-                    <div id="paper-card-ratio" class="w-10 h-10 rounded-full border-2 border-coffee-800 flex items-center justify-center text-coffee-900 font-extrabold text-xs">6+1</div>
-                </div>
-                <div id="paper-card-grid" class="grid grid-cols-4 gap-2.5 my-4 text-center"></div>
-                <div class="flex items-center justify-between text-[10px] text-coffee-700 pt-2 border-t border-coffee-400/40">
-                    <span>الاسم: .................................</span>
-                    <span>تعتمد بختم الكاشير فقط</span>
-                </div>
-            </div>
-            <button onclick="closeModal('modal-paper')" class="mt-4 w-full py-2.5 rounded-xl bg-coffee-100 hover:bg-coffee-200 text-coffee-900 font-bold text-sm transition">إغلاق المعاينة</button>
-        </div>
-    </div>
-
-    <div id="modal-new-customer" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
-            <div class="w-12 h-12 mx-auto rounded-2xl bg-coffee-100 text-coffee-900 flex items-center justify-center mb-3 text-xl">☕</div>
-            <h3 class="text-lg font-extrabold text-coffee-900 text-center mb-1">مرحباً بك في مقهى رشفة</h3>
-            <p class="text-xs text-coffee-500 text-center mb-4">سجّل اسمك ورقم هاتفك لإنشاء بطاقتك الخاصة ورمز QR</p>
-            <form onsubmit="registerMyCard(event)" class="space-y-3">
+            <form onsubmit="handleCustomerRegister(event)" class="space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-coffee-700 mb-1">الاسم الكامل</label>
-                    <input type="text" id="new-cust-name" required placeholder="أدخل اسمك هنا" class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                    <label class="block text-xs font-bold text-espresso-800 mb-1">الاسم الكامل (غير مكرر)</label>
+                    <input type="text" id="reg-name" required placeholder="مثال: ليلى سالم" class="w-full px-3.5 py-2.5 rounded-xl bg-espresso-50 border border-espresso-200 text-sm text-espresso-950 focus:outline-none focus:ring-2 focus:ring-espresso-700">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-coffee-700 mb-1">رقم الهاتف</label>
-                    <input type="tel" id="new-cust-phone" required placeholder="091-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm focus:outline-none focus:ring-2 focus:ring-coffee-600">
+                    <label class="block text-xs font-bold text-espresso-800 mb-1">رقم الهاتف</label>
+                    <input type="tel" id="reg-phone" required placeholder="09xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-espresso-50 border border-espresso-200 text-sm text-espresso-950 focus:outline-none focus:ring-2 focus:ring-espresso-700">
                 </div>
-                <button id="btn-register-submit" type="submit" class="w-full py-3 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm shadow transition mt-2">
-                    إنشاء بطاقتي الرقمية
+                <p id="reg-error-text" class="text-xs font-bold text-red-700 hidden"></p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-amberGold-400 font-extrabold text-sm shadow transition">
+                    إنشاء البطاقة وحفظها
                 </button>
             </form>
         </div>
     </div>
 
+    <!-- نافذة رمز QR -->
+    <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-espresso-100 relative">
+            <button onclick="closeModal('modal-qr')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-espresso-100 hover:bg-espresso-200 text-espresso-900 font-bold">✕</button>
+            <h3 id="qr-customer-name" class="text-lg font-extrabold text-espresso-900"></h3>
+            <p id="qr-customer-id" class="font-mono text-espresso-700 font-extrabold text-sm mt-0.5"></p>
+            <div class="my-4 p-3 bg-white rounded-2xl border border-espresso-200 inline-block">
+                <div id="qr-canvas-container"></div>
+            </div>
+            <input id="qr-share-link" readonly onclick="this.select()" class="w-full px-3 py-2 rounded-xl bg-espresso-50 border border-espresso-200 text-[11px] font-mono text-espresso-800">
+        </div>
+    </div>
+
     <script>
         const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
-        const STORAGE_KEY = 'rashfa_card_solo_v3';
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const requestedCustomerId = (urlParams.get('cid') || '').trim().replace('#', '').toUpperCase();
+        const CUSTOMER_APP_BASE_URL = 'https://rajoob2004-cmyk.github.io/rashfa-cafe/';
+        const STORAGE_KEY = 'rashfa_loyalty_customer_v3';
 
         const defaultState = {
-            myCustomerId: '',
-            myCustomer: null,
+            customer: null,
+            isSessionUnlocked: true,
+            knownNames: [],
             settings: {
                 cupsRequired: 6,
                 vipThreshold: 6,
@@ -257,16 +273,23 @@
         };
 
         let appState = loadState();
+        let autoSyncTimer = null;
+        let isSyncInFlight = false;
+
+        function normalizeName(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
 
         function loadState() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const p = JSON.parse(saved);
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
                     return {
-                        myCustomerId: p.myCustomerId || '',
-                        myCustomer: p.myCustomer || null,
-                        settings: { ...defaultState.settings, ...(p.settings || {}) }
+                        customer: parsed.customer || null,
+                        isSessionUnlocked: parsed.isSessionUnlocked !== false,
+                        knownNames: Array.isArray(parsed.knownNames) ? parsed.knownNames : [],
+                        settings: { ...defaultState.settings, ...(parsed.settings || {}) }
                     };
                 }
             } catch (e) {}
@@ -277,39 +300,71 @@
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
         }
 
-        function buildMyDirectUrl(customerId) {
-            return `${window.location.origin}${window.location.pathname}?cid=${encodeURIComponent(customerId)}`;
-        }
-
-        function updateUrlCustomerParam(customerId) {
-            try {
-                const url = new URL(window.location.href);
-                if (customerId) url.searchParams.set('cid', customerId);
-                window.history.replaceState({}, '', url.toString());
-            } catch (e) {}
-        }
-
-        function generateUniqueCustomerId() {
-            const num = Math.floor(100000 + Math.random() * 900000);
-            return `CF-${num}`;
-        }
-
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-coffee-900 text-white border-gold-500',
-                info: 'bg-coffee-800 text-coffee-50 border-coffee-600',
-                warn: 'bg-red-700 text-white border-red-900'
+            const styles = {
+                success: 'bg-espresso-950 text-white border-amberGold-400',
+                warn: 'bg-red-800 text-white border-red-400',
+                info: 'bg-espresso-800 text-white border-amberGold-400'
             };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-r-4 text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
-            toast.innerHTML = `<span>${message}</span>`;
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-r-4 text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.success}`;
+            toast.textContent = message;
             container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 280);
             }, 3200);
+        }
+
+        function getUrlCustomerId() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const cid = (params.get('cid') || '').trim();
+                return cid ? cid.toUpperCase() : '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function ensureCustomerMemberNames(customer) {
+            if (!customer) return [];
+            const list = Array.isArray(customer.memberNames) ? [...customer.memberNames] : [];
+            if (customer.name && !list.some(n => normalizeName(n) === normalizeName(customer.name))) {
+                list.unshift(String(customer.name).trim());
+            }
+            customer.memberNames = list;
+            return list;
+        }
+
+        function collectAllKnownNames() {
+            const map = new Map();
+            (appState.knownNames || []).forEach(n => {
+                const key = normalizeName(n);
+                if (key) map.set(key, String(n).trim());
+            });
+            if (appState.customer) {
+                ensureCustomerMemberNames(appState.customer).forEach(n => {
+                    const key = normalizeName(n);
+                    if (key) map.set(key, String(n).trim());
+                });
+            }
+            return Array.from(map.values());
+        }
+
+        function isNameDuplicate(candidateName) {
+            const target = normalizeName(candidateName);
+            if (!target) return false;
+            return collectAllKnownNames().some(existing => normalizeName(existing) === target);
+        }
+
+        function rememberName(name) {
+            const clean = String(name || '').trim().replace(/\s+/g, ' ');
+            if (!clean) return;
+            const key = normalizeName(clean);
+            if (!appState.knownNames.some(n => normalizeName(n) === key)) {
+                appState.knownNames.push(clean);
+            }
         }
 
         async function postToSheets(payload) {
@@ -320,227 +375,385 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                return !!data.ok;
+                return data;
             } catch (e) {
-                return false;
+                return { ok: false, error: String(e) };
             }
         }
 
-        async function syncMyCard(showMsg = false) {
-            const targetId = appState.myCustomerId || requestedCustomerId;
-            if (!targetId) {
-                if (showMsg) openNewCustomerModal();
-                return;
-            }
+        async function syncKnownNamesFromSheet() {
+            try {
+                const sep = DEFAULT_GSHEET_URL.includes('?') ? '&' : '?';
+                const res = await fetch(`${DEFAULT_GSHEET_URL}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.customers)) {
+                    data.customers.forEach(c => {
+                        if (c.name) rememberName(c.name);
+                        if (Array.isArray(c.memberNames)) c.memberNames.forEach(m => rememberName(m));
+                    });
+                    saveState();
+                }
+            } catch (e) {}
+        }
 
-            const icon = document.getElementById('cust-sync-icon');
+        function hasCustomerChanged(prevC, nextC) {
+            if (!prevC || !nextC) return true;
+            return (
+                Number(prevC.cups || 0) !== Number(nextC.cups || 0) ||
+                Number(prevC.redeemedCount || 0) !== Number(nextC.redeemedCount || 0) ||
+                Number(prevC.vipClaimedCount || 0) !== Number(nextC.vipClaimedCount || 0) ||
+                String(prevC.updatedAt || '') !== String(nextC.updatedAt || '') ||
+                JSON.stringify(prevC.memberNames || []) !== JSON.stringify(nextC.memberNames || [])
+            );
+        }
+
+        async function refreshCustomerFromSheet(targetCid = null, showFeedback = false) {
+            const cid = (targetCid || (appState.customer && appState.customer.id) || getUrlCustomerId() || '').trim().toUpperCase();
+            if (!cid || isSyncInFlight) return;
+            isSyncInFlight = true;
+
+            const icon = document.getElementById('customer-sync-icon');
+            const badge = document.getElementById('live-sync-badge');
             if (icon) icon.classList.add('animate-spin');
 
             try {
                 const sep = DEFAULT_GSHEET_URL.includes('?') ? '&' : '?';
-                const res = await fetch(`${DEFAULT_GSHEET_URL}${sep}action=getCustomer&cid=${encodeURIComponent(targetId)}`);
+                const res = await fetch(
+                    `${DEFAULT_GSHEET_URL}${sep}action=getCustomer&cid=${encodeURIComponent(cid)}&_t=${Date.now()}`,
+                    { cache: 'no-store' }
+                );
                 const data = await res.json();
 
                 if (data && data.ok) {
                     if (data.settings) {
-                        if (data.settings.cupsRequired) appState.settings.cupsRequired = Number(data.settings.cupsRequired);
-                        if (data.settings.vipThreshold) appState.settings.vipThreshold = Number(data.settings.vipThreshold);
-                        if (data.settings.vipRewardName) appState.settings.vipRewardName = String(data.settings.vipRewardName);
+                        appState.settings.cupsRequired = Number(data.settings.cupsRequired) || 6;
+                        appState.settings.vipThreshold = Number(data.settings.vipThreshold) || 6;
+                        appState.settings.vipRewardName = String(data.settings.vipRewardName || 'كوب دبل مجاني');
                     }
                     if (data.customer) {
-                        appState.myCustomer = data.customer;
-                        appState.myCustomerId = data.customer.id;
+                        const prevCustomer = appState.customer ? { ...appState.customer } : null;
+                        const serverMembers = Array.isArray(data.customer.memberNames) ? data.customer.memberNames : [];
+                        const localMembers = (prevCustomer && prevCustomer.id === data.customer.id && Array.isArray(prevCustomer.memberNames))
+                            ? prevCustomer.memberNames
+                            : [];
+                        const mergedCustomer = {
+                            ...data.customer,
+                            name: data.customer.name || (prevCustomer && prevCustomer.name) || data.customer.id,
+                            memberNames: serverMembers.length ? serverMembers : localMembers
+                        };
+                        ensureCustomerMemberNames(mergedCustomer);
+                        mergedCustomer.memberNames.forEach(m => rememberName(m));
+
+                        const changed = hasCustomerChanged(prevCustomer, mergedCustomer);
+                        appState.customer = mergedCustomer;
                         saveState();
-                        renderMyCard();
-                        if (showMsg) showToast('✓ تم تحديث رصيد بطاقتك بنجاح', 'success');
-                    } else if (showMsg) {
-                        showToast('لم يُعثر على بطاقتك في الشيت بعد', 'warn');
+                        renderAll();
+
+                        if (badge) {
+                            badge.textContent = 'متزامن تلقائياً';
+                            badge.className = 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold';
+                        }
+
+                        if (showFeedback) {
+                            showToast('✓ تم تحديث رصيدك من Google Sheets', 'success');
+                        } else if (changed && prevCustomer && prevCustomer.id === mergedCustomer.id) {
+                            showToast('✓ تم تحديث بيانات بطاقتك تلقائياً', 'info');
+                        }
                     }
-                } else if (showMsg) {
-                    showToast('تعذرت المزامنة مع Google Sheets', 'warn');
+                } else {
+                    if (badge) {
+                        badge.textContent = 'تحقق من نشر Apps Script';
+                        badge.className = 'px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 text-[11px] font-bold';
+                    }
+                    if (showFeedback) {
+                        const msg = data && data.error === 'Unknown action'
+                            ? 'يلزم نشر New version في Apps Script لتفعيل القراءة'
+                            : 'تعذرت المزامنة مع Google Sheets';
+                        showToast(msg, 'warn');
+                    }
                 }
             } catch (e) {
-                if (showMsg) showToast('خطأ في الاتصال بالإنترنت أو Google Sheets', 'warn');
+                if (badge) {
+                    badge.textContent = 'بانتظار الاتصال';
+                    badge.className = 'px-2.5 py-1 rounded-full bg-amberGold-100 text-espresso-900 border border-amberGold-400 text-[11px] font-bold';
+                }
+                if (showFeedback) {
+                    showToast('تعذرت المزامنة مع Google Sheets', 'warn');
+                }
             } finally {
+                isSyncInFlight = false;
                 if (icon) icon.classList.remove('animate-spin');
             }
         }
 
-        function getVipStatus(customer) {
-            const threshold = Math.max(1, Number(appState.settings.vipThreshold) || 6);
-            const totalRedeemed = Number(customer?.redeemedCount) || 0;
-            const claimed = Number(customer?.vipClaimedCount) || 0;
-            const availableRewards = Math.max(0, Math.floor(totalRedeemed / threshold) - claimed);
-            return { threshold, totalRedeemed, availableRewards, currentCycleProgress: totalRedeemed % threshold, isReady: availableRewards > 0 };
+        function startLiveAutoSync() {
+            if (autoSyncTimer) clearInterval(autoSyncTimer);
+            autoSyncTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && appState.customer && appState.customer.id && appState.isSessionUnlocked) {
+                    refreshCustomerFromSheet(appState.customer.id, false);
+                }
+            }, 10000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && appState.customer && appState.customer.id && appState.isSessionUnlocked) {
+                    refreshCustomerFromSheet(appState.customer.id, false);
+                }
+            });
+
+            window.addEventListener('focus', () => {
+                if (appState.customer && appState.customer.id && appState.isSessionUnlocked) {
+                    refreshCustomerFromSheet(appState.customer.id, false);
+                }
+            });
         }
 
-        function renderMyCard() {
-            const req = appState.settings.cupsRequired;
-            document.getElementById('header-subtitle').textContent = `نظام الولاء الذكي • ${req} أكواب + الكوب ${req + 1} مجاني`;
+        function logoutCustomerSession() {
+            if (!appState.customer) return;
+            appState.isSessionUnlocked = false;
+            saveState();
+            renderAll();
+            showToast('تم الخروج مع بقاء الاسم محفوظاً', 'info');
+        }
 
-            const customer = appState.myCustomer;
-            const pill = document.getElementById('active-user-pill');
+        function handleUnlockByMemberId(e) {
+            e.preventDefault();
+            const c = appState.customer;
+            const errEl = document.getElementById('unlock-error-text');
+            const enteredCid = (document.getElementById('unlock-cid-input').value || '').trim().toUpperCase();
+            if (!c || !enteredCid) return;
 
-            if (!customer) {
-                pill.textContent = 'بانتظار تسجيل الاسم';
-                document.getElementById('cust-card-name').textContent = 'سجّل اسمك للبدء';
-                document.getElementById('cust-card-phone').textContent = '—';
-                document.getElementById('cust-card-id').textContent = '#---';
-                document.getElementById('cust-total-redeemed').textContent = 'عدد مرات الاستفادة: 0';
-                document.getElementById('cust-progress-text').textContent = `جمعت 0 من ${req} أكواب`;
-                document.getElementById('cust-remaining-text').textContent = `متبقي ${req} أكواب للمجاني`;
-                document.getElementById('cups-grid').innerHTML = '';
-                document.getElementById('cust-history-list').innerHTML = `<p class="text-xs text-coffee-400 text-center py-4">سجّل اسمك ورقم هاتفك لإصدار بطاقتك الرقمية.</p>`;
+            const savedCid = String(c.id || '').trim().toUpperCase();
+            if (enteredCid === savedCid) {
+                appState.isSessionUnlocked = true;
+                errEl.classList.add('hidden');
+                document.getElementById('unlock-cid-input').value = '';
+                saveState();
+                renderAll();
+                refreshCustomerFromSheet(savedCid, false);
+                showToast(`✓ مرحباً بك، تم فتح العضوية ${savedCid}`, 'success');
+            } else {
+                errEl.textContent = 'رقم العضوية لا يطابق الاسم المحفوظ؛ أدخل رقم العضوية الخاص بك (CF-...) للتمييز الصحيح.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function getVipInfo(customer) {
+            const threshold = Math.max(1, Number(appState.settings.vipThreshold) || 6);
+            const redeemed = Number(customer?.redeemedCount) || 0;
+            const claimed = Number(customer?.vipClaimedCount) || 0;
+            const available = Math.max(0, Math.floor(redeemed / threshold) - claimed);
+            return { threshold, redeemed, claimed, available, cycle: redeemed % threshold };
+        }
+
+        function renderCupIconSvg(isStamped) {
+            const strokeColor = isStamped ? '#F2C14E' : 'rgba(255,255,255,0.42)';
+            const fillColor = isStamped ? 'rgba(242,193,78,0.22)' : 'rgba(255,255,255,0.04)';
+            return `
+                <svg class="w-7 h-7 mx-auto" viewBox="0 0 24 24" fill="${fillColor}" stroke="${strokeColor}" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a3.5 3.5 0 010 7h-1M3 8h15v8a4 4 0 01-4 4H7a4 4 0 01-4-4V8z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 3v2M11 3v2" />
+                </svg>
+            `;
+        }
+
+        function renderAll() {
+            const emptyState = document.getElementById('customer-empty-state');
+            const lockedView = document.getElementById('locked-login-view');
+            const activeView = document.getElementById('customer-active-view');
+            const logoutBtn = document.getElementById('btn-logout');
+            const c = appState.customer;
+
+            const req = Math.max(1, Number(appState.settings.cupsRequired) || 6);
+            document.getElementById('header-subtitle').textContent =
+                `${req} أكواب + الكوب ${req + 1} مجاني`;
+
+            if (!c) {
+                emptyState.classList.remove('hidden');
+                lockedView.classList.add('hidden');
+                activeView.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
                 return;
             }
 
-            pill.textContent = `👤 ${customer.name}`;
-            document.getElementById('cust-card-name').textContent = customer.name;
-            document.getElementById('cust-card-phone').textContent = customer.phone;
-            document.getElementById('cust-card-id').textContent = `#${customer.id}`;
-            document.getElementById('cust-total-redeemed').textContent = `عدد مرات الاستفادة: ${customer.redeemedCount || 0}`;
+            if (!appState.isSessionUnlocked) {
+                emptyState.classList.add('hidden');
+                lockedView.classList.remove('hidden');
+                activeView.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+                document.getElementById('saved-name-display').textContent = c.name || c.id;
+                return;
+            }
 
-            const remaining = Math.max(0, req - customer.cups);
-            document.getElementById('cust-progress-text').textContent = `جمعت ${customer.cups} من ${req} أكواب`;
-            const remBadge = document.getElementById('cust-remaining-text');
-            if (remaining === 0) {
-                remBadge.textContent = `🎉 كوبك الـ ${req + 1} المجاني جاهز الآن!`;
-                remBadge.className = 'text-coffee-950 font-extrabold text-xs bg-gold-400 px-3 py-1 rounded-lg animate-pulse';
+            emptyState.classList.add('hidden');
+            lockedView.classList.add('hidden');
+            activeView.classList.remove('hidden');
+            logoutBtn.classList.remove('hidden');
+
+            const members = ensureCustomerMemberNames(c);
+            const cups = Math.min(req, Math.max(0, Number(c.cups) || 0));
+            const remaining = Math.max(0, req - cups);
+            const pct = Math.round((cups / req) * 100);
+            const vip = getVipInfo(c);
+
+            document.getElementById('active-customer-pill').textContent = `${c.name} (${c.id})`;
+            document.getElementById('card-customer-name').textContent = c.name;
+            document.getElementById('card-customer-phone').textContent = c.phone || '';
+            document.getElementById('card-customer-id').textContent = `#${c.id}`;
+            document.getElementById('progress-text').textContent = `جمعت ${cups} من ${req} أكواب`;
+            document.getElementById('progress-remaining').textContent = remaining === 0 ? 'مبروك! الكوب المجاني جاهز' : `متبقي ${remaining} أكواب للمجاني`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+            const grid = document.getElementById('stamps-grid');
+            grid.innerHTML = Array.from({ length: req }, (_, idx) => {
+                const n = idx + 1;
+                const stamped = n <= cups;
+                return `
+                    <div class="rounded-2xl p-3 text-center border transition ${
+                        stamped
+                            ? 'bg-amberGold-500/20 border-amberGold-400 text-amberGold-400 shadow-sm'
+                            : 'bg-black/20 border-white/15 text-white/45'
+                    }">
+                        ${renderCupIconSvg(stamped)}
+                        <div class="text-sm font-extrabold mt-1">كوب ${n}</div>
+                        <div class="text-[11px] font-bold mt-0.5">${stamped ? 'مثبّت ✓' : 'بانتظار الختم'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const namesBox = document.getElementById('member-names-list');
+            namesBox.innerHTML = members.map((mName, idx) => `
+                <span class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${
+                    idx === 0
+                        ? 'bg-espresso-900 text-amberGold-400 border-espresso-900'
+                        : 'bg-espresso-100 text-espresso-900 border-espresso-200'
+                }">${mName}${idx === 0 ? ' (الأساسي)' : ''}</span>
+            `).join('');
+
+            document.getElementById('redeemed-count-badge').textContent = `مرات الاستفادة: ${Number(c.redeemedCount) || 0}`;
+            document.getElementById('rewards-list').innerHTML = `
+                <div class="p-4 rounded-2xl border ${cups >= req ? 'bg-amberGold-100 border-amberGold-500' : 'bg-espresso-50 border-espresso-200'}">
+                    <div class="font-extrabold text-sm text-espresso-950">☕ كوب مجاني</div>
+                    <p class="text-xs text-espresso-700 mt-1">${cups >= req ? 'جاهز للاستلام عند الكاشير!' : `يُفتح بعد إكمال ${req} أكواب (${cups}/${req})`}</p>
+                </div>
+                <div class="p-4 rounded-2xl border ${vip.available > 0 ? 'bg-purple-50 border-purple-400' : 'bg-espresso-50 border-espresso-200'}">
+                    <div class="font-extrabold text-sm text-espresso-950">👑 ${appState.settings.vipRewardName}</div>
+                    <p class="text-xs text-espresso-700 mt-1">${vip.available > 0 ? `متاح لك (${vip.available}) مكافأة VIP` : `تقدمك: ${vip.cycle} من ${vip.threshold} دورات هدايا`}</p>
+                </div>
+            `;
+
+            const stamps = Array.isArray(c.stamps) ? c.stamps : [];
+            const hist = document.getElementById('history-list');
+            if (!stamps.length) {
+                hist.innerHTML = `<p class="text-xs text-espresso-600 text-center py-3">لا توجد أختام مسجلة حتى الآن.</p>`;
             } else {
-                remBadge.textContent = remaining === 1 ? 'متبقي كوب واحد فقط للمجاني!' : `متبقي ${remaining} أكواب للمجاني`;
-                remBadge.className = 'text-gold-400 font-bold text-xs bg-coffee-800/90 px-2.5 py-1 rounded-lg';
-            }
-
-            let cupsHtml = '';
-            for (let i = 1; i <= req; i++) {
-                const isStamped = i <= customer.cups;
-                const stampInfo = (customer.stamps || [])[i - 1];
-                cupsHtml += isStamped
-                    ? `<div class="relative rounded-2xl bg-gradient-to-b from-gold-400/25 to-gold-600/20 border-2 border-gold-400 p-3 flex flex-col items-center justify-center text-center shadow-inner">
-                        <div class="w-10 h-10 rounded-full bg-gold-500 text-coffee-950 flex items-center justify-center shadow-md mb-1.5">☕</div>
-                        <span class="text-xs font-extrabold text-gold-300">كوب #${i}</span>
-                        <span class="text-[10px] text-coffee-200 mt-0.5 leading-tight">${stampInfo ? stampInfo.date.split('•')[0] : 'مختوم'}</span>
-                        <span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[10px] flex items-center justify-center font-bold">✓</span>
-                    </div>`
-                    : `<div class="rounded-2xl bg-coffee-800/50 border border-dashed border-coffee-600 p-3 flex flex-col items-center justify-center text-center opacity-60">
-                        <div class="w-10 h-10 rounded-full bg-coffee-800 text-coffee-400 flex items-center justify-center mb-1.5 border border-coffee-700"><span class="font-bold text-sm">${i}</span></div>
-                        <span class="text-xs font-semibold text-coffee-400">بانتظار الختم</span>
-                    </div>`;
-            }
-
-            const isFreeReady = customer.cups >= req;
-            cupsHtml += `
-                <div class="col-span-3 sm:col-span-2 rounded-2xl p-3 flex flex-col items-center justify-center text-center border-2 transition-all ${
-                    isFreeReady ? 'bg-gradient-to-br from-gold-400 to-gold-600 border-white text-coffee-950 free-cup-ready shadow-lg' : 'bg-coffee-800/40 border-dashed border-gold-500/40 text-coffee-300'
-                }">
-                    <div class="text-2xl mb-1">${isFreeReady ? '🎁☕' : '🎁'}</div>
-                    <span class="text-xs font-extrabold ${isFreeReady ? 'text-coffee-950' : 'text-gold-400'}">الكوب الـ ${req + 1} مجاناً</span>
-                    <span class="text-[10px] font-bold mt-0.5 ${isFreeReady ? 'text-coffee-900' : 'text-coffee-400'}">${isFreeReady ? 'جاهز للاستلام عند الكاشير!' : `يُفتح بعد ${req} أكواب`}</span>
-                </div>`;
-            document.getElementById('cups-grid').innerHTML = cupsHtml;
-
-            const vip = getVipStatus(customer);
-            const vipBox = document.getElementById('cust-vip-box');
-            document.getElementById('cust-vip-title').textContent = `مكافأة إضافية: ${appState.settings.vipRewardName}`;
-            if (vip.isReady) {
-                vipBox.className = 'relative mt-5 p-3.5 rounded-2xl bg-gradient-to-l from-purple-700/80 to-indigo-800/80 border-2 border-amber-300 vip-ready';
-                document.getElementById('cust-vip-badge').textContent = `متاح ${vip.availableRewards} 🎁`;
-                document.getElementById('cust-vip-bar').style.width = '100%';
-                document.getElementById('cust-vip-status').textContent = `مبروك! أتممت ${vip.totalRedeemed} استفادات كاملة، يمكنك استلام "${appState.settings.vipRewardName}" الآن!`;
-            } else {
-                vipBox.className = 'relative mt-5 p-3.5 rounded-2xl bg-coffee-800/70 border border-coffee-600/80';
-                document.getElementById('cust-vip-badge').textContent = `${vip.currentCycleProgress} / ${vip.threshold}`;
-                document.getElementById('cust-vip-bar').style.width = `${Math.min(100, Math.round((vip.currentCycleProgress / vip.threshold) * 100))}%`;
-                document.getElementById('cust-vip-status').textContent = `الاستفادة من العرض: ${vip.currentCycleProgress} / ${vip.threshold} للمكافأة الإضافية (الإجمالي: ${vip.totalRedeemed})`;
-            }
-
-            const historyList = document.getElementById('cust-history-list');
-            const items = [];
-            if ((customer.redeemedCount || 0) > 0) {
-                items.push({ badge: '🎁', title: `استفدت من الكوب المجاني (${customer.redeemedCount} مرة)`, date: 'سجل المكافآت' });
-            }
-            if ((customer.vipClaimedCount || 0) > 0) {
-                items.push({ badge: '👑', title: `استلمت مكافأة إضافية: ${appState.settings.vipRewardName} (${customer.vipClaimedCount})`, date: 'مكافأة VIP' });
-            }
-            if (Array.isArray(customer.stamps)) {
-                [...customer.stamps].reverse().forEach(s => {
-                    items.push({ badge: `#${s.cup}`, title: 'ختم كوب قهوة معتمد', date: s.date || '' });
-                });
-            }
-
-            if (!items.length) {
-                historyList.innerHTML = `<p class="text-xs text-coffee-400 text-center py-4">لا توجد أختام أو هدايا مسجلة بعد. اطلب قهوتك الأولى!</p>`;
-            } else {
-                historyList.innerHTML = items.map(s => `
-                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-coffee-50 border border-coffee-100 text-xs">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-gold-500/20 text-coffee-800 font-extrabold flex items-center justify-center">${s.badge}</span>
-                            <span class="font-bold text-coffee-900">${s.title}</span>
-                        </div>
-                        <span class="text-coffee-500">${s.date}</span>
+                hist.innerHTML = [...stamps].reverse().map(s => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-espresso-50 border border-espresso-100 text-xs">
+                        <span class="font-extrabold text-espresso-950">ختم كوب #${s.cup}</span>
+                        <span class="text-espresso-600">${s.date || ''}</span>
                     </div>
                 `).join('');
             }
         }
 
-        function openCustomerQrModal() {
-            if (!appState.myCustomer) { openNewCustomerModal(); return; }
-            const customer = appState.myCustomer;
-            const directUrl = buildMyDirectUrl(customer.id);
-            document.getElementById('modal-qr-name').textContent = customer.name;
-            document.getElementById('modal-qr-id').textContent = `#${customer.id}`;
-            const container = document.getElementById('qr-canvas-container');
-            container.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(container, { text: directUrl, width: 180, height: 180, colorDark: '#26170C', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
-            }
-            document.getElementById('modal-qr').classList.remove('hidden');
-        }
-
-        function openPaperCardModal() {
-            const req = appState.settings.cupsRequired;
-            document.getElementById('paper-card-subtitle').textContent = `اشترِ ${req} أكواب قهوة واحصل على الكوب ${req + 1} مجاناً`;
-            document.getElementById('paper-card-ratio').textContent = `${req}+1`;
-            let html = '';
-            for (let i = 1; i <= req; i++) {
-                html += `<div class="aspect-square rounded-full border-2 ${i <= 2 ? 'border-coffee-700 bg-coffee-800/10 text-coffee-900' : 'border-dashed border-coffee-500 text-coffee-500'} flex flex-col items-center justify-center"><span class="text-xs font-extrabold">${i <= 2 ? `ختم ${i}` : i}</span></div>`;
-            }
-            html += `<div class="col-span-2 rounded-2xl border-2 border-gold-600 bg-gold-400/25 flex items-center justify-center gap-1.5 px-2 py-2"><span class="text-base">🎁</span><span class="text-xs font-extrabold text-coffee-900">الكوب ${req + 1} مجاناً</span></div>`;
-            document.getElementById('paper-card-grid').innerHTML = html;
-            document.getElementById('modal-paper').classList.remove('hidden');
-        }
-
-        function openNewCustomerModal() {
-            document.getElementById('new-cust-name').value = '';
-            document.getElementById('new-cust-phone').value = '';
-            document.getElementById('modal-new-customer').classList.remove('hidden');
-        }
-
-        async function registerMyCard(e) {
+        async function addFamilyOrExtraName(e) {
             e.preventDefault();
-            const name = document.getElementById('new-cust-name').value.trim();
-            const phone = document.getElementById('new-cust-phone').value.trim();
+            const input = document.getElementById('extra-member-name');
+            const errEl = document.getElementById('extra-name-error');
+            const cleanName = (input.value || '').trim().replace(/\s+/g, ' ');
+            if (!cleanName || !appState.customer) return;
+
+            await syncKnownNamesFromSheet();
+
+            if (isNameDuplicate(cleanName)) {
+                errEl.textContent = 'هذا الاسم موجود مسبقاً، يرجى كتابة اسم آخر غير مكرر.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            ensureCustomerMemberNames(appState.customer);
+            appState.customer.memberNames.push(cleanName);
+            rememberName(cleanName);
+            saveState();
+            renderAll();
+            input.value = '';
+
+            const res = await postToSheets({ action: 'saveCustomer', customer: appState.customer });
+            if (res && res.ok) {
+                showToast(`✓ تمت إضافة الاسم "${cleanName}" ومزامنته`, 'success');
+            } else if (res && (res.error === 'Duplicate name' || res.error === 'Duplicate member name')) {
+                showToast('هذا الاسم مسجل مسبقاً في قاعدة البيانات', 'warn');
+            } else {
+                showToast('تم الحفظ محلياً؛ تحقق من الاتصال بالشيت', 'warn');
+            }
+        }
+
+        function openRegisterModal() {
+            document.getElementById('reg-error-text').classList.add('hidden');
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-phone').value = appState.customer?.phone || '';
+            document.getElementById('modal-register').classList.remove('hidden');
+        }
+
+        async function handleCustomerRegister(e) {
+            e.preventDefault();
+            const name = (document.getElementById('reg-name').value || '').trim().replace(/\s+/g, ' ');
+            const phone = (document.getElementById('reg-phone').value || '').trim();
+            const errEl = document.getElementById('reg-error-text');
             if (!name || !phone) return;
 
-            const btn = document.getElementById('btn-register-submit');
-            btn.disabled = true;
-            btn.textContent = 'جاري إنشاء بطاقتك...';
+            await syncKnownNamesFromSheet();
 
-            const newId = generateUniqueCustomerId();
-            const newCustomer = { id: newId, name, phone, cups: 0, redeemedCount: 0, vipClaimedCount: 0, stamps: [] };
+            if (isNameDuplicate(name)) {
+                errEl.textContent = 'الاسم موجود في البيانات، غيّر الاسم إلى اسم آخر غير مكرر.';
+                errEl.classList.remove('hidden');
+                return;
+            }
 
-            appState.myCustomerId = newId;
-            appState.myCustomer = newCustomer;
+            errEl.classList.add('hidden');
+            const id = `CF-${Math.floor(100000 + Math.random() * 900000)}`;
+            const newCustomer = {
+                id,
+                name,
+                phone,
+                cups: 0,
+                redeemedCount: 0,
+                vipClaimedCount: 0,
+                stamps: [],
+                memberNames: [name]
+            };
+
+            appState.customer = newCustomer;
+            appState.isSessionUnlocked = true;
+            rememberName(name);
             saveState();
-            updateUrlCustomerParam(newId);
+            renderAll();
+            closeModal('modal-register');
 
-            await postToSheets({ action: 'saveCustomer', customer: newCustomer });
+            const res = await postToSheets({ action: 'saveCustomer', customer: newCustomer });
+            if (res && res.ok) {
+                showToast(`✓ تم إنشاء البطاقة ${id}`, 'success');
+            } else if (res && (res.error === 'Duplicate name' || res.error === 'Duplicate member name')) {
+                errEl.textContent = 'الاسم موجود في البيانات، غيّر الاسم إلى اسم آخر غير مكرر.';
+                errEl.classList.remove('hidden');
+            } else {
+                showToast('تم الحفظ محلياً؛ تحقق من الاتصال بالشيت', 'warn');
+            }
+        }
 
-            btn.disabled = false;
-            btn.textContent = 'إنشاء بطاقتي الرقمية';
-            closeModal('modal-new-customer');
-            renderMyCard();
-            showToast(`أهلاً بك يا ${name}! تم إنشاء بطاقتك (#${newId})`, 'success');
+        function openCustomerQrModal() {
+            const c = appState.customer;
+            if (!c) return;
+            const link = `${CUSTOMER_APP_BASE_URL}?cid=${encodeURIComponent(c.id)}`;
+            document.getElementById('qr-customer-name').textContent = c.name;
+            document.getElementById('qr-customer-id').textContent = `#${c.id}`;
+            document.getElementById('qr-share-link').value = link;
+            const box = document.getElementById('qr-canvas-container');
+            box.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(box, { text: link, width: 170, height: 170, colorDark: '#241409', colorLight: '#FFFFFF' });
+            }
+            document.getElementById('modal-qr').classList.remove('hidden');
         }
 
         function closeModal(id) {
@@ -548,16 +761,28 @@
         }
 
         window.onload = async function() {
-            if (requestedCustomerId) {
-                appState.myCustomerId = requestedCustomerId;
+            const urlCid = getUrlCustomerId();
+            if (urlCid && (!appState.customer || appState.customer.id !== urlCid)) {
+                appState.customer = {
+                    id: urlCid,
+                    name: urlCid,
+                    phone: '',
+                    cups: 0,
+                    redeemedCount: 0,
+                    vipClaimedCount: 0,
+                    stamps: [],
+                    memberNames: []
+                };
+                appState.isSessionUnlocked = true;
                 saveState();
             }
-            if (appState.myCustomerId) {
-                renderMyCard();
-                await syncMyCard(false);
-            } else {
-                renderMyCard();
-                openNewCustomerModal();
+
+            renderAll();
+            startLiveAutoSync();
+            await syncKnownNamesFromSheet();
+
+            if (appState.customer && appState.customer.id && appState.isSessionUnlocked) {
+                await refreshCustomerFromSheet(appState.customer.id, false);
             }
         };
     </script>
