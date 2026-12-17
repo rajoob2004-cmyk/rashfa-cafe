@@ -81,7 +81,6 @@
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-        <!-- شريط التحكم الشخصي للزبون فقط -->
         <div class="max-w-lg mx-auto bg-white rounded-2xl p-3.5 shadow-sm border border-coffee-200 flex items-center justify-between gap-2">
             <span id="active-user-pill" class="text-xs font-bold text-coffee-800 bg-coffee-100 px-3 py-1.5 rounded-lg truncate">
                 غير مسجل بعد
@@ -181,7 +180,6 @@
         </div>
     </footer>
 
-    <!-- نافذة QR -->
     <div id="modal-qr" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-coffee-200 relative">
             <button onclick="closeModal('modal-qr')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
@@ -195,7 +193,6 @@
         </div>
     </div>
 
-    <!-- نافذة القسيمة الورقية -->
     <div id="modal-paper" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-coffee-200 relative">
             <button onclick="closeModal('modal-paper')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 flex items-center justify-center font-bold hover:bg-coffee-200">✕</button>
@@ -221,7 +218,6 @@
         </div>
     </div>
 
-    <!-- نافذة تسجيل الزبون لأول مرة (لا يمكن إغلاقها قبل التسجيل) -->
     <div id="modal-new-customer" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
             <div class="w-12 h-12 mx-auto rounded-2xl bg-coffee-100 text-coffee-900 flex items-center justify-center mb-3 text-xl">☕</div>
@@ -244,8 +240,8 @@
     </div>
 
     <script>
-       const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
-        const STORAGE_KEY = 'rashfa_my_card_v2'; // مفتاح جديد لتفادي أي بيانات قديمة مخزنة
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
+        const STORAGE_KEY = 'rashfa_my_card_v2';
 
         const urlParams = new URLSearchParams(window.location.search);
         const requestedCustomerId = (urlParams.get('cid') || '').trim().replace('#', '').toUpperCase();
@@ -330,7 +326,6 @@
             }
         }
 
-        // يجلب بيانات هذا الزبون فقط من Google Sheets
         async function syncMyCard(showMsg = false) {
             const targetId = appState.myCustomerId || requestedCustomerId;
             if (!targetId) {
@@ -359,7 +354,7 @@
                         renderMyCard();
                         if (showMsg) showToast('✓ تم تحديث رصيد بطاقتك بنجاح', 'success');
                     } else if (showMsg) {
-                        showToast('لم يُعثر على بطاقتك بعد، تأكد من التسجيل', 'warn');
+                        showToast('لم يُعثر على بطاقتك في الشيت بعد', 'warn');
                     }
                 } else if (showMsg) {
                     showToast('تعذرت المزامنة مع Google Sheets', 'warn');
