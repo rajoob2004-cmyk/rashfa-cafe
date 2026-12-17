@@ -215,10 +215,13 @@
         </div>
     </div>
 
-    <div id="modal-scanner" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-coffee-200 relative">
-            <button onclick="closeScannerModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
-            <h3 class="text-base font-extrabold text-coffee-900 mb-3">مسح رمز QR الخاص بالزبون</h3>
+    <div id="modal-scanner" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-coffee-200 relative space-y-3">
+            <button type="button" onclick="closeScannerModal()" aria-label="إغلاق الماسح" class="w-9 h-9 rounded-full bg-coffee-100 hover:bg-coffee-200 text-coffee-900 font-extrabold flex items-center justify-center">
+                ✕
+            </button>
+            <h3 class="text-base font-extrabold text-coffee-900">مسح رمز QR الخاص بالزبون</h3>
+            <p id="scanner-status-msg" class="text-xs text-coffee-600">جاري تشغيل الكاميرا...</p>
             <div id="qr-reader" class="w-full rounded-2xl overflow-hidden bg-coffee-950 min-h-[240px]"></div>
         </div>
     </div>
@@ -269,6 +272,7 @@
         let appState = loadCashierState();
         let isUnlocked = false;
         let html5QrCode = null;
+        let isScannerClosing = false;
 
         function normalizeName(name) {
             return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -642,45 +646,108 @@
             document.getElementById('modal-qr').classList.remove('hidden');
         }
 
+        function extractCustomerIdFromScan(decodedText) {
+            const raw = String(decodedText || '').trim();
+            if (!raw) return '';
+            try {
+                const parsedUrl = new URL(raw);
+                const paramCid = (parsedUrl.searchParams.get('cid') || '').trim().toUpperCase();
+                if (paramCid) return paramCid;
+            } catch (e) {}
+            const match = raw.toUpperCase().match(/CF-[A-Z0-9-]+/);
+            return match ? match[0] : raw.toUpperCase();
+        }
+
+        function handleSuccessfulScan(decodedText) {
+            const cid = extractCustomerIdFromScan(decodedText);
+            closeScannerModal();
+            if (!cid) return;
+
+            const searchInput = document.getElementById('cashier-search');
+            if (searchInput) searchInput.value = cid;
+
+            const found = appState.customers.find(c => String(c.id || '').trim().toUpperCase() === cid);
+            if (found) {
+                appState.selectedId = found.id;
+                saveCashierState();
+                renderCustomerList();
+                renderSelectedCustomer();
+                showToast(`✓ تم تحديد الزبون ${found.name} (${found.id})`, 'success');
+            } else {
+                renderCustomerList();
+                showToast(`تم قراءة الرمز ${cid}`, 'info');
+            }
+        }
+
         function openScannerModal() {
+            const statusEl = document.getElementById('scanner-status-msg');
+            const readerEl = document.getElementById('qr-reader');
+            isScannerClosing = false;
+
+            if (readerEl) readerEl.innerHTML = '';
+            if (statusEl) statusEl.textContent = 'جاري تشغيل الكاميرا...';
             document.getElementById('modal-scanner').classList.remove('hidden');
-            if (typeof Html5Qrcode === 'undefined') return;
-            html5QrCode = new Html5Qrcode('qr-reader');
-            html5QrCode.start(
+
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                if (statusEl) statusEl.textContent = 'تشغيل الكاميرا يتطلب رابط HTTPS آمن.';
+                return;
+            }
+
+            if (typeof Html5Qrcode === 'undefined') {
+                if (statusEl) statusEl.textContent = 'تعذر تحميل مكتبة قراءة QR، تحقق من الاتصال بالإنترنت.';
+                return;
+            }
+
+            const scannerInstance = new Html5Qrcode('qr-reader');
+            html5QrCode = scannerInstance;
+
+            const config = { fps: 10, qrbox: { width: 210, height: 210 } };
+            const onScanSuccess = (decodedText) => {
+                if (isScannerClosing) return;
+                handleSuccessfulScan(decodedText);
+            };
+
+            scannerInstance.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 200, height: 200 } },
-                (decodedText) => {
-                    try {
-                        const url = new URL(decodedText);
-                        const cid = (url.searchParams.get('cid') || '').trim().toUpperCase();
-                        if (cid) {
-                            document.getElementById('cashier-search').value = cid;
-                            appState.selectedId = cid;
-                            saveCashierState();
-                            renderCustomerList();
-                            renderSelectedCustomer();
-                            closeScannerModal();
-                            showToast(`تم تحديد العضوية ${cid}`, 'success');
-                        }
-                    } catch (e) {
-                        const rawId = decodedText.trim().toUpperCase();
-                        document.getElementById('cashier-search').value = rawId;
-                        renderCustomerList();
-                        closeScannerModal();
-                    }
-                },
+                config,
+                onScanSuccess,
                 () => {}
-            ).catch(() => {});
+            ).catch(() => {
+                if (isScannerClosing) return;
+                Html5Qrcode.getCameras().then((cameras) => {
+                    if (isScannerClosing) return;
+                    if (cameras && cameras.length > 0) {
+                        const camId = cameras[cameras.length - 1].id;
+                        return scannerInstance.start(camId, config, onScanSuccess, () => {});
+                    }
+                    throw new Error('No camera');
+                }).catch(() => {
+                    if (!isScannerClosing && statusEl) {
+                        statusEl.textContent = 'تعذر الوصول للكاميرا؛ تأكد من منح صلاحية الكاميرا للمتصفح.';
+                    }
+                });
+            });
         }
 
         function closeScannerModal() {
-            if (html5QrCode) {
-                html5QrCode.stop().catch(() => {}).finally(() => {
-                    html5QrCode.clear().catch(() => {});
-                    html5QrCode = null;
-                });
-            }
+            isScannerClosing = true;
             closeModal('modal-scanner');
+
+            const instance = html5QrCode;
+            html5QrCode = null;
+            const readerEl = document.getElementById('qr-reader');
+
+            if (instance) {
+                Promise.resolve()
+                    .then(() => instance.isScanning ? instance.stop() : null)
+                    .catch(() => {})
+                    .finally(() => {
+                        try { instance.clear(); } catch (e) {}
+                        if (readerEl) readerEl.innerHTML = '';
+                    });
+            } else if (readerEl) {
+                readerEl.innerHTML = '';
+            }
         }
 
         function openSettingsModal() {
