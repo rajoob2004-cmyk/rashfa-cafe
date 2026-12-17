@@ -7,7 +7,7 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
     <link rel="apple-touch-icon" href="./icon.svg">
-    <meta name="theme-color" content="#26170C">
+    <meta name="theme-color" content="#241409">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@
         #qr-canvas-container img, #qr-canvas-container canvas { margin: 0 auto; border-radius: 0.75rem; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-coffee-700 selection:text-white">
+<body class="min-h-screen flex flex-col">
 
     <header class="sticky top-0 z-40 bg-coffee-900/95 backdrop-blur-md text-coffee-50 border-b border-coffee-700 shadow-lg">
         <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -75,17 +75,13 @@
 
     <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-11/12 max-w-md pointer-events-none"></div>
 
-    <!-- نافذة رمز المرور PIN -->
     <section id="pin-lock-screen" class="flex-1 flex items-center justify-center px-4 py-10">
         <div class="w-full max-w-sm bg-white rounded-3xl p-6 shadow-xl border border-coffee-200 text-center space-y-4">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-coffee-900 text-gold-400 flex items-center justify-center text-2xl shadow">
-                🔒
-            </div>
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-coffee-900 text-gold-400 flex items-center justify-center text-2xl shadow">🔒</div>
             <div>
                 <h2 class="text-xl font-extrabold text-coffee-900">دخول لوحة الكاشير</h2>
                 <p class="text-xs text-coffee-500 mt-1">أدخل رمز المرور (PIN) لفتح إدارة الأختام والزبائن</p>
             </div>
-
             <form onsubmit="verifyCashierPin(event)" class="space-y-3">
                 <input type="password" id="cashier-pin-input" inputmode="numeric" autocomplete="current-password" required placeholder="أدخل رمز PIN" class="w-full px-4 py-3 rounded-2xl bg-coffee-50 border border-coffee-300 text-center font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-coffee-600">
                 <p id="pin-error-text" class="text-xs font-bold text-red-600 hidden">رمز المرور غير صحيح، حاول مرة أخرى.</p>
@@ -93,7 +89,6 @@
                     فتح لوحة الكاشير
                 </button>
             </form>
-
             <p id="default-pin-note" class="text-[11px] text-coffee-400">
                 الرمز الافتراضي للتشغيل الأول: <span class="font-mono font-bold text-coffee-700">1234</span>
             </p>
@@ -140,6 +135,7 @@
                                 <span id="sel-id" class="px-2.5 py-0.5 rounded-lg bg-coffee-100 text-coffee-800 font-mono text-xs font-extrabold"></span>
                             </div>
                             <p id="sel-phone" class="text-xs text-coffee-500 font-mono mt-1" dir="ltr"></p>
+                            <div id="sel-members-tags" class="flex flex-wrap gap-1.5 mt-2"></div>
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="openCustomerQrModal()" class="px-3 py-1.5 rounded-xl bg-coffee-100 hover:bg-coffee-200 text-coffee-900 text-xs font-bold transition">
@@ -190,16 +186,18 @@
     <div id="modal-new-customer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-coffee-200 relative">
             <button onclick="closeModal('modal-new-customer')" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-coffee-100 text-coffee-700 font-bold">✕</button>
-            <h3 class="text-lg font-extrabold text-coffee-900 mb-3">إضافة زبون جديد</h3>
+            <h3 class="text-lg font-extrabold text-coffee-900 mb-1">إضافة زبون جديد</h3>
+            <p class="text-xs text-coffee-500 mb-3">يُسمح بتكرار رقم الهاتف لاسم جديد بشرط عدم تكرار الاسم.</p>
             <form onsubmit="createCustomerFromCashier(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-coffee-700 mb-1">اسم الزبون</label>
+                    <label class="block text-xs font-bold text-coffee-700 mb-1">اسم الزبون (غير مكرر)</label>
                     <input type="text" id="new-c-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-coffee-700 mb-1">رقم الهاتف</label>
                     <input type="tel" id="new-c-phone" required class="w-full px-3.5 py-2.5 rounded-xl bg-coffee-50 border border-coffee-300 text-sm">
                 </div>
+                <p id="new-c-error" class="text-xs font-bold text-red-600 hidden"></p>
                 <button type="submit" class="w-full py-3 rounded-xl bg-coffee-800 hover:bg-coffee-900 text-white font-bold text-sm">حفظ وإنشاء رقم عضوية</button>
             </form>
         </div>
@@ -254,7 +252,7 @@
     <script>
         const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwloCSLQN0C2dwbdVqhd5JkTCWQjkZDfp55OYT33vV5EtwpY9jq-6VA7hqf0w2w8oUA/exec';
         const CUSTOMER_APP_BASE_URL = 'https://rajoob2004-cmyk.github.io/rashfa-cafe/';
-        const CASHIER_STORAGE_KEY = 'rashfa_cashier_state_v2';
+        const CASHIER_STORAGE_KEY = 'rashfa_cashier_state_v3';
 
         const defaultState = {
             customers: [],
@@ -271,6 +269,20 @@
         let appState = loadCashierState();
         let isUnlocked = false;
         let html5QrCode = null;
+
+        function normalizeName(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function isCashierNameDuplicate(candidateName) {
+            const target = normalizeName(candidateName);
+            if (!target) return false;
+            return appState.customers.some(c => {
+                if (normalizeName(c.name) === target) return true;
+                if (Array.isArray(c.memberNames) && c.memberNames.some(m => normalizeName(m) === target)) return true;
+                return false;
+            });
+        }
 
         function loadCashierState() {
             try {
@@ -298,11 +310,7 @@
             const mainPanel = document.getElementById('cashier-main-panel');
             const headerActions = document.getElementById('cashier-header-actions');
             const defaultNote = document.getElementById('default-pin-note');
-
-            if (defaultNote) {
-                defaultNote.classList.toggle('hidden', Boolean(appState.pinChanged));
-            }
-
+            if (defaultNote) defaultNote.classList.toggle('hidden', Boolean(appState.pinChanged));
             if (isUnlocked) {
                 lockScreen.classList.add('hidden');
                 mainPanel.classList.remove('hidden');
@@ -363,9 +371,9 @@
                     body: JSON.stringify(payload)
                 });
                 const data = await res.json();
-                return !!data.ok;
+                return data;
             } catch (e) {
-                return false;
+                return { ok: false, error: String(e) };
             }
         }
 
@@ -376,7 +384,7 @@
 
             try {
                 const sep = DEFAULT_GSHEET_URL.includes('?') ? '&' : '?';
-                const res = await fetch(`${DEFAULT_GSHEET_URL}${sep}action=getAll`);
+                const res = await fetch(`${DEFAULT_GSHEET_URL}${sep}action=getAll&_t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data && data.ok) {
                     appState.customers = Array.isArray(data.customers) ? data.customers : [];
@@ -432,7 +440,8 @@
                 const idMatch = String(c.id || '').toLowerCase().includes(normalizedQ);
                 const nameMatch = String(c.name || '').toLowerCase().includes(q);
                 const phoneMatch = String(c.phone || '').toLowerCase().includes(q);
-                return !q || idMatch || nameMatch || phoneMatch;
+                const extraMatch = Array.isArray(c.memberNames) && c.memberNames.some(m => String(m).toLowerCase().includes(q));
+                return !q || idMatch || nameMatch || phoneMatch || extraMatch;
             });
 
             if (normalizedQ && filtered.length === 1 && String(filtered[0].id || '').toLowerCase() === normalizedQ) {
@@ -499,6 +508,11 @@
             document.getElementById('sel-redeemed').textContent = Number(c.redeemedCount) || 0;
             document.getElementById('sel-vip').textContent = vip.available > 0 ? `متاح (${vip.available})` : `${vip.cycle} / ${vip.threshold}`;
 
+            const members = Array.isArray(c.memberNames) && c.memberNames.length ? c.memberNames : [c.name];
+            document.getElementById('sel-members-tags').innerHTML = members.map(m =>
+                `<span class="px-2 py-0.5 rounded-md bg-coffee-100 text-coffee-800 text-[11px] font-bold">${m}</span>`
+            ).join('');
+
             document.getElementById('btn-redeem-free').disabled = cups < req;
             document.getElementById('btn-claim-vip').disabled = vip.available <= 0;
 
@@ -534,8 +548,8 @@
             saveCashierState();
             renderCustomerList();
             renderSelectedCustomer();
-            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
-            showToast(ok ? `✓ تم إضافة ختم #${c.cups} وحفظه في الشيت` : 'تم الحفظ محلياً؛ تحقق من اتصال الشيت', ok ? 'success' : 'warn');
+            const res = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(res && res.ok ? `✓ تم إضافة ختم #${c.cups} وحفظه في الشيت` : 'تم الحفظ محلياً؛ تحقق من اتصال الشيت', res && res.ok ? 'success' : 'warn');
         }
 
         async function redeemFreeCup() {
@@ -549,8 +563,8 @@
             saveCashierState();
             renderCustomerList();
             renderSelectedCustomer();
-            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
-            showToast(ok ? '🎁 تم تسليم الكوب المجاني وتحديث الشيت' : 'تم التحديث محلياً', ok ? 'success' : 'warn');
+            const res = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(res && res.ok ? '🎁 تم تسليم الكوب المجاني وتحديث الشيت' : 'تم التحديث محلياً', res && res.ok ? 'success' : 'warn');
         }
 
         async function claimVipReward() {
@@ -561,27 +575,43 @@
             c.vipClaimedCount = (Number(c.vipClaimedCount) || 0) + 1;
             saveCashierState();
             renderSelectedCustomer();
-            const ok = await postToSheets({ action: 'saveCustomer', customer: c });
-            showToast(ok ? '👑 تم تسليم مكافأة VIP وتحديث الشيت' : 'تم التحديث محلياً', ok ? 'success' : 'warn');
+            const res = await postToSheets({ action: 'saveCustomer', customer: c });
+            showToast(res && res.ok ? '👑 تم تسليم مكافأة VIP وتحديث الشيت' : 'تم التحديث محلياً', res && res.ok ? 'success' : 'warn');
+        }
+
+        function openNewCustomerModal() {
+            document.getElementById('new-c-error').classList.add('hidden');
+            document.getElementById('new-c-name').value = '';
+            document.getElementById('new-c-phone').value = '';
+            document.getElementById('modal-new-customer').classList.remove('hidden');
         }
 
         async function createCustomerFromCashier(e) {
             e.preventDefault();
-            const name = document.getElementById('new-c-name').value.trim();
-            const phone = document.getElementById('new-c-phone').value.trim();
+            const name = (document.getElementById('new-c-name').value || '').trim().replace(/\s+/g, ' ');
+            const phone = (document.getElementById('new-c-phone').value || '').trim();
+            const errEl = document.getElementById('new-c-error');
             if (!name || !phone) return;
+
+            await syncWithGoogleSheets(false);
+
+            if (isCashierNameDuplicate(name)) {
+                errEl.textContent = 'الاسم موجود في البيانات، يرجى إدخال اسم آخر غير مكرر.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
             const id = `CF-${Math.floor(100000 + Math.random() * 900000)}`;
-            const newC = { id, name, phone, cups: 0, redeemedCount: 0, vipClaimedCount: 0, stamps: [] };
+            const newC = { id, name, phone, cups: 0, redeemedCount: 0, vipClaimedCount: 0, stamps: [], memberNames: [name] };
             appState.customers.unshift(newC);
             appState.selectedId = id;
             saveCashierState();
             renderCustomerList();
             renderSelectedCustomer();
             closeModal('modal-new-customer');
-            document.getElementById('new-c-name').value = '';
-            document.getElementById('new-c-phone').value = '';
-            const ok = await postToSheets({ action: 'saveCustomer', customer: newC });
-            showToast(ok ? `✓ تم إنشاء البطاقة #${id}` : 'تمت الإضافة محلياً', ok ? 'success' : 'warn');
+            const res = await postToSheets({ action: 'saveCustomer', customer: newC });
+            showToast(res && res.ok ? `✓ تم إنشاء البطاقة #${id}` : 'تمت الإضافة محلياً', res && res.ok ? 'success' : 'warn');
         }
 
         async function deleteSelectedCustomer() {
@@ -676,15 +706,11 @@
             renderCustomerList();
             renderSelectedCustomer();
             closeModal('modal-settings');
-            const ok = await postToSheets({
+            const res = await postToSheets({
                 action: 'saveSettings',
-                settings: {
-                    ...appState.settings,
-                    staffPin: appState.staffPin,
-                    pinChanged: appState.pinChanged
-                }
+                settings: { ...appState.settings, staffPin: appState.staffPin, pinChanged: appState.pinChanged }
             });
-            showToast(ok ? '✓ تم حفظ ومزامنة الإعدادات ورمز المرور' : 'تم الحفظ محلياً', ok ? 'success' : 'warn');
+            showToast(res && res.ok ? '✓ تم حفظ ومزامنة الإعدادات ورمز المرور' : 'تم الحفظ محلياً', res && res.ok ? 'success' : 'warn');
         }
 
         function closeModal(id) {
